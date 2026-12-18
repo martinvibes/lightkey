@@ -16,6 +16,7 @@
 
 <p align="center">
   <a href="https://lightkey-production.up.railway.app"><b>Live demo</b></a> ·
+  <a href="https://youtu.be/FZa2TVreYUc"><b>Demo video</b></a> ·
   <a href="https://lightkey-production.up.railway.app/docs"><b>Docs</b></a> ·
   <a href="#testnet-proof"><b>Testnet proof</b></a> ·
   <a href="#see-it"><b>Screenshots</b></a>
@@ -63,6 +64,11 @@ More to try: enter the same code a second time and the kit answers `CODE ALREADY
 The demo is open to everyone at once. All visitors share one agent float and one outage switch. The switch turns itself back on after 90 seconds and routes recover about 15 seconds after that, so if a sale fails with no route, wait a minute and try again.
 
 ## See it
+
+<p align="center">
+  <a href="https://youtu.be/FZa2TVreYUc"><img src="docs/media/video.jpg" width="720" alt="Watch the LightKey demo video on YouTube" /></a><br/>
+  <sub><b><a href="https://youtu.be/FZa2TVreYUc">Watch the demo video</a></b> (2 min 32 s). One sale from start to finish, then a failed sale that costs nothing.</sub>
+</p>
 
 Every frame below is the hosted demo on CKB testnet. No mock-ups.
 
@@ -322,4 +328,4 @@ npm run build
 
 Codes follow the OpenPAYGO Token standard by [EnAccess](https://enaccess.org) (MIT). Payments run on the [Fiber Network](https://github.com/nervosnetwork/fiber) by Nervos.
 
-Demo video: the music is "Piano Reflections" by Ahjay Stelino, from [Mixkit](https://mixkit.co/free-stock-music/tag/calm/) (Mixkit Stock Music Free License). The sound effects are from [Pixabay](https://pixabay.com/sound-effects/) (Pixabay Content License). The voice is the author's own.
+[Demo video](https://youtu.be/FZa2TVreYUc): the music is "Piano Reflections" by Ahjay Stelino, from [Mixkit](https://mixkit.co/free-stock-music/tag/calm/) (Mixkit Stock Music Free License). The sound effects are from [Pixabay](https://pixabay.com/sound-effects/) (Pixabay Content License). The voice is the author's own.
