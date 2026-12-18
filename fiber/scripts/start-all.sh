@@ -2,7 +2,7 @@
 # Starts the three local Fiber nodes in the background. Logs go to fiber/nodes/<name>/node.log.
 set -euo pipefail
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-"$root/scripts/init-nodes.sh" >/dev/null
+"$root/scripts/init-nodes.sh"
 
 for name in issuer hub agent; do
   pidfile="$root/nodes/$name/node.pid"

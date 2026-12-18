@@ -3,6 +3,7 @@
  * Only the calls LightKey needs are wrapped.
  */
 import type { Script } from "./config";
+import { hexToBytes, sha256 } from "./preimage";
 
 export type InvoiceStatus = "Open" | "Cancelled" | "Expired" | "Received" | "Paid";
 export type PaymentStatus = "Created" | "Inflight" | "Success" | "Failed";
@@ -102,8 +103,13 @@ export class FiberNode {
     return (await this.call<{ peers: { pubkey: string; address: string }[] }>("list_peers")).peers;
   }
 
+  /**
+   * `address` must end in /p2p/<peer id> (see peerAddress). Without the peer id
+   * the node connects but cannot save the address, and then does not find the
+   * peer again after a restart.
+   */
   connectPeer(address: string) {
-    return this.call<null>("connect_peer", { address });
+    return this.call<null>("connect_peer", { address, save: true });
   }
 
   disconnectPeer(pubkey: string) {
@@ -167,6 +173,23 @@ export class FiberNode {
   getPayment(paymentHash: string) {
     return this.call<Payment>("get_payment", { payment_hash: paymentHash });
   }
+}
+
+const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+/** A node's p2p peer id: the sha256 multihash of its public key, in base58. */
+export function peerId(pubkey: string): string {
+  const digest = sha256(hexToBytes(pubkey));
+  let value = BigInt(0x1220); // multihash prefix: sha2-256, 32 bytes
+  for (const byte of digest) value = (value << BigInt(8)) | BigInt(byte);
+  let out = "";
+  for (; value > BigInt(0); value /= BigInt(58)) out = BASE58[Number(value % BigInt(58))] + out;
+  return out;
+}
+
+/** Adds the peer id to a bare address such as /ip4/127.0.0.1/tcp/8238. */
+export function peerAddress(base: string, pubkey: string): string {
+  return base.includes("/p2p/") ? base : `${base.replace(/\/$/, "")}/p2p/${peerId(pubkey)}`;
 }
 
 export function toHex(value: bigint | number): string {

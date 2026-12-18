@@ -8,7 +8,7 @@ Built for the Nervos "Show Me the Use Case" Fiber Network hackathon, December 20
 
 ![The demo after a sale: the agent's phone shows the code, the payment crossed two Fiber hops, and the kit's lamp is lit](docs/demo.png)
 
-**Hosted demo:** not published yet. Until it is, [run it yourself](#run-it-yourself): four commands, about ten minutes, most of it waiting for two channels to open on testnet.
+**Hosted demo:** not published yet. Until it is, [run it yourself](#run-it-yourself): four commands and about six minutes, most of it waiting for two channels to open on testnet.
 
 ## The problem
 
@@ -161,7 +161,7 @@ Unit tests cover the secret's layout, signer recovery against a real testnet inv
 cd app && npm test
 ```
 
-`./fiber/scripts/stop-all.sh` stops the nodes. To put the demo on a server, see [deploy/README.md](deploy/README.md).
+`./fiber/scripts/stop-all.sh` stops the nodes and `start-all.sh` brings them back; they reconnect to each other on their own. To put the demo on a server, see [deploy/README.md](deploy/README.md).
 
 ## What is in the repository
 

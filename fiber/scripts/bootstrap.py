@@ -15,6 +15,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ckb_address import encode as encode_address  # noqa: E402
+from peer_address import peer_address  # noqa: E402
 
 RPC = {"issuer": 8237, "hub": 8247, "agent": 8257}
 P2P = {"issuer": 8238, "hub": 8248, "agent": 8258}
@@ -22,6 +23,9 @@ CKB_RPC = os.environ.get("CKB_RPC_URL", "https://testnet.ckbapp.dev/")
 FAUCET = "https://faucet-api.nervos.org/claim_events"
 SECP = "0x9bd7e06f3ecf4be0f2fcd2188b23f1b9fcc88e5d4b65a8637b17723bbda3cce8"
 CKB = 10**8
+
+# Show progress line by line even when the output is piped to a file.
+sys.stdout.reconfigure(line_buffering=True)
 
 
 def post(url, payload, headers=None, timeout=30):
@@ -70,9 +74,6 @@ def open_channel(node, peer_name, pub, ckb):
     if existing:
         print(f"{node} -> {peer_name}: channel exists ({existing['state']['state_name']})")
     else:
-        if not any(p["pubkey"] == pub[peer_name] for p in rpc(node, "list_peers")["peers"]):
-            rpc(node, "connect_peer", {"address": f"/ip4/127.0.0.1/tcp/{P2P[peer_name]}"})
-            time.sleep(2)
         rpc(node, "open_channel", {"pubkey": pub[peer_name], "funding_amount": hex(ckb * CKB), "public": True})
         print(f"{node} -> {peer_name}: opening a {ckb} CKB channel")
     wait_for(
@@ -91,6 +92,13 @@ def main():
     pub = {n: info[n]["pubkey"] for n in RPC}
     lock = {n: info[n]["default_funding_lock_script"]["args"] for n in RPC}
     print("fiber", info["hub"]["version"])
+
+    # Connect with full, saved addresses, so the nodes find each other again
+    # after a restart. Harmless when they are already connected.
+    for node, peer in (("hub", "issuer"), ("agent", "hub")):
+        rpc(node, "connect_peer", {"address": peer_address(P2P[peer], pub[peer]), "save": True})
+    time.sleep(2)
+    print("peers connected: agent - hub - issuer")
 
     # Every node needs CKB: the two that fund a channel need its size, and the
     # accepting side of each channel puts in a small reserve.

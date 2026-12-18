@@ -4,14 +4,30 @@
  * so a visitor can watch a sale fail without any money moving.
  */
 import { asset, config } from "./config";
-import { FiberNode, fromHex, sameScript } from "./fiber";
+import { FiberNode, fromHex, peerAddress, sameScript } from "./fiber";
 
 const agent = new FiberNode("agent", config.agentRpc);
 const hub = new FiberNode("hub", config.hubRpc);
 const issuer = new FiberNode("issuer", config.issuerRpc);
 
 type Outage = { until: number; timer: ReturnType<typeof setInterval> };
-const state = globalThis as unknown as { __lightkeyOutage?: Outage };
+const state = globalThis as unknown as { __lightkeyOutage?: Outage; __lightkeyLastDial?: number };
+
+/**
+ * Nodes that restart come back with no peers until someone dials. Reconnect
+ * agent -> hub and hub -> issuer whenever a link is missing, at most once every
+ * few seconds, and never the issuer link while the demo outage is on.
+ */
+async function reconnect(pubkeys: { hub: string; issuer: string }, linked: { agentToHub: boolean; hubToIssuer: boolean }) {
+  const now = Date.now();
+  if (now - (state.__lightkeyLastDial ?? 0) < 4000) return;
+  const dials: Promise<unknown>[] = [];
+  if (!linked.agentToHub) dials.push(agent.connectPeer(peerAddress(config.hubP2pAddr, pubkeys.hub)));
+  if (!linked.hubToIssuer && !state.__lightkeyOutage) dials.push(hub.connectPeer(peerAddress(config.issuerP2pAddr, pubkeys.issuer)));
+  if (dials.length === 0) return;
+  state.__lightkeyLastDial = now;
+  await Promise.allSettled(dials);
+}
 
 async function linkBalance(node: FiberNode, peer: string) {
   const channel = (await node.channels()).find(
@@ -27,11 +43,17 @@ async function linkBalance(node: FiberNode, peer: string) {
 
 export async function networkStatus() {
   const [agentInfo, hubInfo, issuerInfo] = await Promise.all([agent.nodeInfo(), hub.nodeInfo(), issuer.nodeInfo()]);
-  const [agentToHub, hubToIssuer, hubPeers] = await Promise.all([
+  const [agentToHub, hubToIssuer, hubPeers, agentPeers] = await Promise.all([
     linkBalance(agent, hubInfo.pubkey),
     linkBalance(hub, issuerInfo.pubkey),
     hub.peers(),
+    agent.peers(),
   ]);
+  const issuerLinked = hubPeers.some((p) => p.pubkey === issuerInfo.pubkey);
+  await reconnect(
+    { hub: hubInfo.pubkey, issuer: issuerInfo.pubkey },
+    { agentToHub: agentPeers.some((p) => p.pubkey === hubInfo.pubkey), hubToIssuer: issuerLinked },
+  );
   const outage = state.__lightkeyOutage;
   return {
     asset: asset.symbol,
@@ -40,7 +62,7 @@ export async function networkStatus() {
     nodes: { agent: agentInfo.pubkey, hub: hubInfo.pubkey, issuer: issuerInfo.pubkey },
     agentToHub,
     hubToIssuer,
-    issuerLinked: hubPeers.some((p) => p.pubkey === issuerInfo.pubkey),
+    issuerLinked,
     outage: outage ? { until: outage.until } : null,
   };
 }
@@ -49,7 +71,11 @@ async function heal() {
   const outage = state.__lightkeyOutage;
   if (outage) clearInterval(outage.timer);
   state.__lightkeyOutage = undefined;
-  await hub.connectPeer(config.issuerP2pAddr).catch(() => undefined);
+  // If this fails, the next status poll dials again.
+  await issuer
+    .nodeInfo()
+    .then((info) => hub.connectPeer(peerAddress(config.issuerP2pAddr, info.pubkey)))
+    .catch(() => undefined);
 }
 
 async function cut() {
@@ -68,7 +94,7 @@ export async function setOutage(on: boolean) {
   const until = Date.now() + config.outageSeconds * 1000;
   // Nodes try to reconnect on their own, so keep the link down until the outage ends.
   const timer = setInterval(() => {
-    void (Date.now() >= until ? heal() : cut());
+    (Date.now() >= until ? heal() : cut()).catch(() => undefined);
   }, 2000);
   state.__lightkeyOutage = { until, timer };
   return networkStatus();

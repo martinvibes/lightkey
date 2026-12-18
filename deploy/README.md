@@ -29,7 +29,7 @@ The demo needs a machine that stays on, because the three Fiber nodes hold chann
 | `lightkey-app` | The web app, on 127.0.0.1:3000 |
 | `caddy` | HTTPS for the hostname, forwarding to the app |
 
-All of them restart on failure and on reboot.
+All of them restart on failure and on reboot. The nodes save each other's address and reconnect on their own, and the web app redials any link it finds missing.
 
 ```sh
 journalctl -u lightkey-app -f          # web app log

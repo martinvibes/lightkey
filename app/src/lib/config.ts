@@ -39,8 +39,10 @@ export const config = {
   issuerRpc: process.env.ISSUER_RPC_URL ?? "http://127.0.0.1:8237",
   hubRpc: process.env.HUB_RPC_URL ?? "http://127.0.0.1:8247",
   agentRpc: process.env.AGENT_RPC_URL ?? "http://127.0.0.1:8257",
-  /** Where the hub dials the issuer; used by the demo's "issuer unreachable" switch. */
+  /** Where the hub dials the issuer. The peer id is added from the issuer's key. */
   issuerP2pAddr: process.env.ISSUER_P2P_ADDR ?? "/ip4/127.0.0.1/tcp/8238",
+  /** Where the agent dials the hub. */
+  hubP2pAddr: process.env.HUB_P2P_ADDR ?? "/ip4/127.0.0.1/tcp/8248",
   /** Fibt = testnet, Fibd = devnet, Fibb = mainnet. */
   currency: process.env.FIBER_CURRENCY ?? "Fibt",
   dataDir: process.env.LIGHTKEY_DATA_DIR ?? "./data",

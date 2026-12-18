@@ -16,9 +16,15 @@ import sys
 import time
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from peer_address import peer_address  # noqa: E402
+
 RPC = {"issuer": 8237, "hub": 8247, "agent": 8257}
-ISSUER_P2P = "/ip4/127.0.0.1/tcp/8238"
+ISSUER_P2P_PORT = 8238
 CKB = 10**8
+
+# Show progress line by line even when the output is piped to a file.
+sys.stdout.reconfigure(line_buffering=True)
 
 
 def rpc(node, method, params=None):
@@ -117,7 +123,7 @@ def main():
     print(f"    agent balance     : {agent_before / CKB:.4f} -> {agent_after / CKB:.4f} CKB (unchanged: {agent_before == agent_after})")
     assert leaked is None and agent_before == agent_after
 
-    rpc("hub", "connect_peer", {"address": ISSUER_P2P})
+    rpc("hub", "connect_peer", {"address": peer_address(ISSUER_P2P_PORT, pub["issuer"]), "save": True})
     print("    link restored")
     print("\nALL CHECKS PASSED")
 

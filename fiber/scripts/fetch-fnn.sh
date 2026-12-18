@@ -22,8 +22,8 @@ fi
 
 mkdir -p "$dest"
 cd "$dest"
-echo "downloading $asset"
-curl -fL --retry 3 -o "$asset" "https://github.com/nervosnetwork/fiber/releases/download/$version/$asset"
+echo "downloading $asset (about 23 MB)"
+curl -fsSL --retry 3 -o "$asset" "https://github.com/nervosnetwork/fiber/releases/download/$version/$asset"
 
 if command -v sha256sum >/dev/null; then actual="$(sha256sum "$asset" | cut -d' ' -f1)"
 else actual="$(shasum -a 256 "$asset" | cut -d' ' -f1)"; fi
