@@ -1,0 +1,12 @@
+# Fiber node runtime: keys, channel state, logs and downloaded binaries never go in git
+fiber/nodes/
+fiber/dist/
+
+# working notes, not part of the product
+research_notes/
+reports/
+
+.DS_Store
+*.log
+.env*
+__pycache__/
