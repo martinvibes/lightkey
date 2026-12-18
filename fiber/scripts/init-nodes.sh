@@ -7,6 +7,8 @@ root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 dist="$root/dist/v0.10.1"
 nodes="$root/nodes"
 
+[ -f "$dist/config/testnet/config.yml" ] || "$root/scripts/fetch-fnn.sh"
+
 # name:p2p_port:rpc_port
 specs=("issuer:8238:8237" "hub:8248:8247" "agent:8258:8257")
 

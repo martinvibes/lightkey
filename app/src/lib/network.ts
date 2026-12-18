@@ -73,3 +73,21 @@ export async function setOutage(on: boolean) {
   state.__lightkeyOutage = { until, timer };
   return networkStatus();
 }
+
+/**
+ * Demo upkeep, not part of the product. Every visitor spends from the same
+ * agent float, so once most of it is gone the issuer sends its takings back
+ * through the hub and the next visitor can still buy.
+ */
+export async function refillDemoFloat(): Promise<boolean> {
+  const [agentInfo, hubInfo] = await Promise.all([agent.nodeInfo(), hub.nodeInfo()]);
+  const [agentSide, issuerSide] = await Promise.all([linkBalance(agent, hubInfo.pubkey), linkBalance(issuer, hubInfo.pubkey)]);
+  if (!agentSide || !issuerSide) return false;
+  const float = BigInt(agentSide.local);
+  const capacity = float + BigInt(agentSide.remote);
+  if (float * BigInt(3) >= capacity) return false; // more than a third of the float is left
+  const amount = (BigInt(issuerSide.local) * BigInt(9)) / BigInt(10);
+  if (amount <= BigInt(0)) return false;
+  await issuer.keysend(agentInfo.pubkey, amount, asset.udtTypeScript);
+  return true;
+}

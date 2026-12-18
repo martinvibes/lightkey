@@ -153,6 +153,17 @@ export class FiberNode {
     });
   }
 
+  /** Sends `amount` straight to a node, with no invoice. */
+  keysend(targetPubkey: string, amount: bigint, udtTypeScript?: Script) {
+    return this.call<Payment>("send_payment", {
+      target_pubkey: targetPubkey,
+      amount: toHex(amount),
+      keysend: true,
+      timeout: toHex(30),
+      ...(udtTypeScript ? { udt_type_script: udtTypeScript } : {}),
+    });
+  }
+
   getPayment(paymentHash: string) {
     return this.call<Payment>("get_payment", { payment_hash: paymentHash });
   }

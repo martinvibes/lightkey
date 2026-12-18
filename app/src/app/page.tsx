@@ -52,6 +52,7 @@ const SIMULATED = [
   "The agent's app and the solar company's service run on one server here. They talk only over the company's public API and through Fiber.",
   "The customer's cash, and the reading-out of the code, are left to your imagination.",
   "Prices are in testnet CKB. The stablecoin channel is the next step, not part of this demo.",
+  "Every visitor spends the same agent float. When it runs low, the issuer sends its takings back so the next visitor can still buy.",
 ];
 
 export default function Home() {

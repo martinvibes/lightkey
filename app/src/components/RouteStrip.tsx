@@ -67,7 +67,7 @@ export default function RouteStrip({ network, phase, result, onOutage, outageBus
         <dd className="text-right tabular-nums">{network?.agentToHub ? `${formatUnits(network.agentToHub.local)} ${symbol}` : "no channel"}</dd>
         <dt className="text-mist">Hub can forward</dt>
         <dd className="text-right tabular-nums">{network?.hubToIssuer ? `${formatUnits(network.hubToIssuer.local)} ${symbol}` : "no channel"}</dd>
-        <dt className="text-mist">Issuer has collected</dt>
+        <dt className="text-mist">On the issuer&rsquo;s side</dt>
         <dd className="text-right tabular-nums">{network?.hubToIssuer ? `${formatUnits(network.hubToIssuer.remote)} ${symbol}` : "0.00"}</dd>
       </dl>
 
