@@ -6,9 +6,11 @@ LightKey lets a shop agent sell unlock codes for pay-as-you-go solar kits with n
 
 Built for the Nervos "Show Me the Use Case" Fiber Network hackathon, December 2026.
 
-![The demo after a sale: the agent's phone shows the code, the payment crossed two Fiber hops, and the kit's lamp is lit](docs/demo.png)
+![The demo after a sale: the agent's phone shows the code, the payment has crossed two Fiber hops, and the lamp over the kit is lit](docs/demo.png)
 
-**Hosted demo:** not published yet. Until it is, [run it yourself](#run-it-yourself): four commands and about six minutes, most of it waiting for two channels to open on testnet.
+**Hosted demo:** https://lightkey-production.up.railway.app. It runs three Fiber nodes on CKB testnet, and every sale you make there is a real two-hop payment. Nothing to install and no wallet needed.
+
+To run it on your own machine instead, see [Run it yourself](#run-it-yourself).
 
 ## The problem
 
@@ -88,12 +90,16 @@ The pattern itself is not new. Fiber's own tutorial "Unlock Encrypted Data with 
 
 ## Try the demo
 
-1. Press **Sell 3 days**. The float drops by 30.03 CKB and a code appears on the phone.
-2. Type the code on the kit, or press **Type it on the kit for me**. The lamp lights. The kit checks the code in your browser with its own key and never calls the server, so this step works with your connection off.
+Open https://lightkey-production.up.railway.app and scroll to the phone, or press **Try the demo**.
+
+1. Press **Sell 3 days**. The float on the phone drops by 30.03 CKB and a 9-digit code appears.
+2. Type the code on the kit, or press **Type it on the kit**. The lamp lights. The kit checks the code in your browser with its own key and never calls the server, so this step works with your connection off.
 3. Enter the same code again. The kit answers `CODE ALREADY USED`. Enter any nine digits of your own and it answers `WRONG CODE`.
-4. Open **Check it yourself**. Your browser recovers the invoice's signer and computes the sha256 of the secret; both should match what the company published.
-5. Press **Cut the issuer off for 90 seconds**, then sell again. The phone reports that nothing was charged and the float is the same as before. Routes recover about 15 seconds after the link is restored.
-6. Press **Skip one day on the kit** until the credit runs out. The lamp goes dark and the kit locks until the next code.
+4. Scroll down to **Check it in your browser**. Your browser recovers the invoice's signer and computes the sha256 of the secret; both should match what the company published.
+5. Back at the phone, flip the **Solar company online** switch off, then press **Sell another** and sell again. The phone reports that nothing was charged and the float is the same as before. The switch turns itself back on after 90 seconds, and routes recover about 15 seconds after that.
+6. Press **Skip a day** under the kit until the credit runs out. The lamp goes dark and the kit locks until the next code.
+
+The demo is open to everyone at once. All visitors share one agent float and one outage switch, so if a sale fails with no route, someone else may have just flipped the switch: wait a minute and try again.
 
 ## What is real and what is simulated
 
@@ -175,9 +181,9 @@ cd app && npm test
 | [app/src/lib/fiber.ts](app/src/lib/fiber.ts) | A small JSON-RPC client for a Fiber node |
 | [app/src/lib/network.ts](app/src/lib/network.ts) | Channel balances and the "issuer unreachable" switch |
 | [app/src/app/api/](app/src/app/api/) | The company's public API (`issuer/`), the agent's (`agent/`), and the demo controls (`network/`) |
-| [app/src/components/](app/src/components/) | The page: phone, route, kit, receipt, sales log |
+| [app/src/components/](app/src/components/) | The page: phone, payment wire, kit and lamp, receipt, sales log |
 | [fiber/scripts/](fiber/scripts/) | Node setup, funding, channels, and the smoke test |
-| [deploy/](deploy/) | One-command server setup |
+| [Dockerfile](Dockerfile), [deploy/](deploy/) | The hosted demo: one container for Railway, or a one-command setup for a plain server |
 
 ## What comes next
 
