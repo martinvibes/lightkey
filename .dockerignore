@@ -1,0 +1,13 @@
+.git
+**/node_modules
+**/.next
+app/data
+fiber/nodes
+fiber/dist
+research_notes
+reports
+docs
+**/.DS_Store
+**/*.log
+**/.env*
+**/__pycache__
