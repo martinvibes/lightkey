@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import AgentPhone from "./AgentPhone";
 import IssuerLog from "./IssuerLog";
 import Receipt from "./Receipt";
-import RouteStrip from "./RouteStrip";
+import RouteStrip, { OutageSwitch } from "./RouteStrip";
 import SolarKit from "./SolarKit";
 import { Lines } from "./ui";
 import { isLit, loadKit, saveKit, skipDays, unboxKit, type Kit } from "@/lib/device";
@@ -36,7 +36,7 @@ export default function Demo() {
   const [outageBusy, setOutageBusy] = useState(false);
   const [, setTick] = useState(0);
 
-  const benchRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const kitRef = useRef<HTMLDivElement>(null);
   const typing = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -91,20 +91,22 @@ export default function Demo() {
     document.documentElement.dataset.net = offline ? "down" : !network ? "wait" : network.outage || !network.issuerLinked ? "cut" : "live";
   }, [offline, network]);
 
-  // Tell the stylesheet where the lamp is, so its light spreads from the right spot.
+  // Tell the stylesheet where the lamp hangs, so its light falls from the right spot.
   useEffect(() => {
-    const bench = benchRef.current;
-    const lamp = kitRef.current;
-    if (!bench || !lamp) return;
+    const stage = stageRef.current;
+    const kitSeat = kitRef.current;
+    if (!stage || !kitSeat) return;
     const place = () => {
-      const b = bench.getBoundingClientRect();
-      const l = lamp.getBoundingClientRect();
-      bench.style.setProperty("--lamp-x", `${l.left + l.width / 2 - b.left}px`);
-      bench.style.setProperty("--lamp-y", `${l.top - b.top + 150}px`);
+      const bulb = kitSeat.querySelector(".pendant svg");
+      if (!bulb) return;
+      const s = stage.getBoundingClientRect();
+      const b = bulb.getBoundingClientRect();
+      stage.style.setProperty("--lamp-x", `${b.left + b.width / 2 - s.left}px`);
+      stage.style.setProperty("--lamp-y", `${b.top + b.height * 0.56 - s.top}px`);
     };
     place();
     const observer = new ResizeObserver(place);
-    observer.observe(bench);
+    observer.observe(stage);
     return () => observer.disconnect();
   }, []);
 
@@ -201,8 +203,7 @@ export default function Demo() {
               ]}
             </Lines>
             <p className="lede" data-reveal>
-              This is live, not a recording. Three Fiber nodes{network ? ` (v${network.version})` : ""} on CKB {network?.chain ?? "testnet"}, two hops, and a
-              real payment every time you press sell.
+              Live on CKB {network?.chain ?? "testnet"}. Every sale below is a real two-hop Fiber payment.
             </p>
           </div>
 
@@ -212,11 +213,8 @@ export default function Demo() {
             </p>
           )}
 
-          <div ref={benchRef} className="bench" data-lit={lit}>
-            <div className="seat" data-reveal>
-              <span className="kicker">
-                <b>1</b> The agent sells
-              </span>
+          <div ref={stageRef} className="stage" data-lit={lit} data-reveal>
+            <div className="stage-phone">
               <AgentPhone
                 state={agent}
                 serial={serial}
@@ -231,31 +229,29 @@ export default function Demo() {
                 kitSerial={kit?.serial ?? null}
               />
             </div>
+            <p className="cap cap-phone">The agent&rsquo;s phone</p>
 
-            <div className="seat" data-reveal style={{ "--d": 1 } as CSSProperties}>
-              <span className="kicker">
-                <b>2</b> The payment crosses two hops
-              </span>
-              <RouteStrip network={network} phase={phase} result={result} onOutage={setOutage} outageBusy={outageBusy} />
+            <div className="stage-route">
+              <RouteStrip network={network} phase={phase} result={result} lit={lit} />
+            </div>
+            <div className="cap cap-route">
+              <OutageSwitch network={network} busy={outageBusy} onOutage={setOutage} />
             </div>
 
-            <div className="seat" data-reveal style={{ "--d": 2 } as CSSProperties}>
-              <span className="kicker">
-                <b>3</b> The customer keys it in
-              </span>
-              <div ref={kitRef}>
-                <SolarKit
-                  kit={kit}
-                  onKitChange={updateKit}
-                  entry={entry}
-                  onEntryChange={setEntry}
-                  submitSignal={submitSignal}
-                  onSkipDay={() => kit && updateKit(skipDays(kit, 1))}
-                  onNewKit={newKit}
-                  busy={kitBusy}
-                />
-              </div>
+            <div ref={kitRef} className="stage-kit">
+              <SolarKit kit={kit} onKitChange={updateKit} entry={entry} onEntryChange={setEntry} submitSignal={submitSignal} />
             </div>
+            <div className="cap cap-kit">
+              <span>The customer&rsquo;s kit, simulated</span>
+              <button type="button" className="textlink" disabled={!kit} onClick={() => kit && updateKit(skipDays(kit, 1))}>
+                Skip a day
+              </button>
+              <button type="button" className="textlink" disabled={kitBusy} onClick={newKit}>
+                New kit
+              </button>
+            </div>
+
+            <span className="counter" aria-hidden="true" />
           </div>
         </div>
       </section>
@@ -268,7 +264,7 @@ export default function Demo() {
 
       <section id="books" className="act dark" data-tone="dark" aria-labelledby="books-heading">
         <div className="wrap">
-          <IssuerLog data={issuer} />
+          <IssuerLog data={issuer} network={network} />
         </div>
       </section>
     </>

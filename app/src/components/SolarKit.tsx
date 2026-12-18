@@ -12,37 +12,35 @@ type Props = {
   onEntryChange: (entry: string) => void;
   /** Bumped by the parent to press the enter key programmatically. */
   submitSignal: number;
-  onSkipDay: () => void;
-  onNewKit: () => void;
-  busy: boolean;
 };
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"] as const;
 
+/** A bare bulb on a cord, the way a solar kit's lamp hangs in a room. */
 export function Lamp({ lit }: { lit: boolean }) {
   return (
-    <svg viewBox="0 0 120 150" className="mx-auto h-36 w-28" data-lit={lit} role="img" aria-label={lit ? "The lamp is on" : "The lamp is off"}>
-      <defs>
-        <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ffc24d" stopOpacity="0.7" />
-          <stop offset="100%" stopColor="#ffc24d" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle className="lamp-halo" cx="60" cy="92" r="58" fill="url(#halo)" />
-      <line x1="60" y1="0" x2="60" y2="36" stroke="#716f68" strokeWidth="1.5" />
-      <rect x="48" y="34" width="24" height="19" rx="4" fill="#a5a39b" />
-      <path
-        className="lamp-glass"
-        strokeWidth="1.5"
-        d="M60 52c-21 0-34 15-34 33 0 13 7 22 14 29 4 4 6 8 6 13h28c0-5 2-9 6-13 7-7 14-16 14-29 0-18-13-33-34-33z"
-      />
-      <rect x="46" y="127" width="28" height="6" rx="3" fill="#a5a39b" />
-      <path d="M50 96q10 -14 20 0" fill="none" stroke={lit ? "#9a5b00" : "#716f68"} strokeWidth="2" strokeLinecap="round" />
-    </svg>
+    <div className="pendant" data-lit={lit}>
+      <span className="cord" aria-hidden="true" />
+      <svg viewBox="0 0 120 160" role="img" aria-label={lit ? "The lamp is on" : "The lamp is off"}>
+        <defs>
+          <radialGradient id="bulb-light" cx="50%" cy="56%" r="56%">
+            <stop offset="0%" stopColor="#fffdf2" />
+            <stop offset="38%" stopColor="#ffe6a3" />
+            <stop offset="78%" stopColor="#ffc24d" />
+            <stop offset="100%" stopColor="#f2a32a" />
+          </radialGradient>
+        </defs>
+        <rect x="46" y="0" width="28" height="27" rx="5" fill="#2b2a27" />
+        <path d="M46 9h28M46 17h28" stroke="#0b0b0a" strokeWidth="1.5" />
+        <path className="bulb-glass" strokeWidth="1.5" d="M48 27C48 47 22 55 22 87a38 38 0 0 0 76 0C98 55 72 47 72 27Z" />
+        <path className="bulb-on" fill="url(#bulb-light)" d="M48 27C48 47 22 55 22 87a38 38 0 0 0 76 0C98 55 72 47 72 27Z" />
+        <path className="bulb-wire" fill="none" strokeWidth="1.5" strokeLinecap="round" d="M54 28 50 78q5-12 10 0t10 0L66 28" />
+      </svg>
+    </div>
   );
 }
 
-export default function SolarKit({ kit, onKitChange, entry, onEntryChange, submitSignal, onSkipDay, onNewKit, busy }: Props) {
+export default function SolarKit({ kit, onKitChange, entry, onEntryChange, submitSignal }: Props) {
   const [message, setMessage] = useState<EntryResult | null>(null);
   const [, setTick] = useState(0);
   const messageTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -110,58 +108,34 @@ export default function SolarKit({ kit, onKitChange, entry, onEntryChange, submi
             : "ENTER CODE";
 
   return (
-    <div className="sheet">
-      <div className="sheet-head">
-        <span className="kicker">The customer&rsquo;s kit</span>
-        <span className="stamp">Simulated</span>
-      </div>
+    <>
+      <Lamp lit={lit} />
 
-      <div className="sheet-pad">
-        <Lamp lit={lit} />
-
-        <div
-          className="kit-body mx-auto mt-1 w-full max-w-[19rem] p-4 outline-offset-4"
-          tabIndex={0}
-          onKeyDown={onKeyDown}
-          aria-label="Solar kit keypad. Type digits, press Enter to submit."
-        >
-          <div className="lcd px-3 py-2" data-tone={message && !message.ok ? "bad" : "ok"} aria-live="polite">
-            <div className="flex justify-between text-lg leading-none opacity-80">
-              <span>{kit?.serial ?? "-- ------"}</span>
-              <span>{lit ? "CREDIT" : "LOCKED"}</span>
-            </div>
-            <div className="mt-1 text-[2.1rem] leading-none whitespace-nowrap">{main}</div>
+      <div className="kit-body w-full max-w-[19rem] p-4 outline-offset-4" tabIndex={0} onKeyDown={onKeyDown} aria-label="Solar kit keypad. Type digits, press Enter to submit.">
+        <div className="lcd px-3 py-2" data-tone={message && !message.ok ? "bad" : "ok"} aria-live="polite">
+          <div className="flex justify-between text-lg leading-none opacity-80">
+            <span>{kit?.serial ?? "-- ------"}</span>
+            <span>{lit ? "CREDIT" : "LOCKED"}</span>
           </div>
-
-          <div className="mt-4 grid grid-cols-3 gap-2.5">
-            {KEYS.map((key) => (
-              <button
-                key={key}
-                type="button"
-                className={`key ${key === "#" ? "key-enter" : ""} flex h-12 flex-col items-center justify-center text-xl font-semibold`}
-                onClick={() => press(key)}
-                aria-label={key === "*" ? "Clear" : key === "#" ? "Enter code" : key}
-              >
-                <span className="leading-none">{key}</span>
-                {key === "*" && <span className="text-[0.62rem] leading-none font-normal opacity-70">clear</span>}
-                {key === "#" && <span className="text-[0.62rem] leading-none font-normal opacity-80">enter</span>}
-              </button>
-            ))}
-          </div>
+          <div className="mt-1 text-[2.1rem] leading-none whitespace-nowrap">{main}</div>
         </div>
 
-        <div className="row mt-6 justify-center">
-          <button type="button" onClick={onSkipDay} disabled={!kit} className="btn slim plain">
-            Skip one day
-          </button>
-          <button type="button" onClick={onNewKit} disabled={busy} className="btn slim plain">
-            Unbox a new kit
-          </button>
+        <div className="mt-4 grid grid-cols-3 gap-2.5">
+          {KEYS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              className={`key ${key === "#" ? "key-enter" : ""} flex h-12 flex-col items-center justify-center text-xl font-semibold`}
+              onClick={() => press(key)}
+              aria-label={key === "*" ? "Clear" : key === "#" ? "Enter code" : key}
+            >
+              <span className="leading-none">{key}</span>
+              {key === "*" && <span className="text-[0.62rem] leading-none font-normal opacity-70">clear</span>}
+              {key === "#" && <span className="text-[0.62rem] leading-none font-normal opacity-80">enter</span>}
+            </button>
+          ))}
         </div>
-        <p className="hint mt-4 text-center">
-          A keypad in your browser, running the check a real kit runs. It holds its own key and never calls the server, so it works with your connection off.
-        </p>
       </div>
-    </div>
+    </>
   );
 }

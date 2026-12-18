@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { daysLabel, formatUnits, timeAgo } from "@/lib/format";
+import { daysLabel, formatUnits } from "@/lib/format";
 import { groupCode } from "@/lib/preimage";
 import type { AgentState, Phase, PurchaseResult } from "@/lib/types";
-import { Arrow } from "./ui";
 
 type Props = {
   state: AgentState | null;
@@ -20,6 +19,10 @@ type Props = {
   kitSerial: string | null;
 };
 
+/**
+ * The agent's phone. It has two screens: the sale, and what came of it. Only one is ever on
+ * show, so the phone never grows a pile of notices.
+ */
 export default function AgentPhone(props: Props) {
   const { state, serial, onSerialChange, days, onDaysChange, phase, result, error, onSell, onTypeOnKit, kitSerial } = props;
   const symbol = state?.catalog.asset.symbol ?? "";
@@ -27,184 +30,159 @@ export default function AgentPhone(props: Props) {
   const plan = state?.catalog.plans.find((p) => p.days === days);
   const money = (amount: string) => `${formatUnits(amount, decimals)} ${symbol}`;
   const paying = phase === "paying";
-  const retail = plan ? (BigInt(plan.amount) * BigInt(100 + (state?.catalog.suggestedMarginPct ?? 0))) / BigInt(100) : null;
+
+  // The last sale's outcome stays on screen until the agent goes back to sell another.
+  const outcome: PurchaseResult | string | null = error ?? result;
+  const [dismissed, setDismissed] = useState<PurchaseResult | string | null>(null);
+  const showOutcome = outcome !== null && !paying && dismissed !== outcome;
+  const back = () => setDismissed(outcome);
 
   return (
-    <div className="sheet">
-      <div className="sheet-head">
-        <span className="kicker">The agent&rsquo;s phone</span>
-        <span className="pill slim max-w-[11rem] overflow-hidden text-ellipsis">{state ? state.catalog.issuer.name : "Connecting"}</span>
-      </div>
+    <div className="phone">
+      <div className="phone-screen">
+        <span className="island" aria-hidden="true" />
 
-      <div className="sheet-pad stack" style={{ gap: 24 }}>
-        <div>
-          <span className="label">Your float</span>
-          <p className="float">
-            {state ? formatUnits(state.float, decimals) : "0.00"} <span className="unit">{symbol}</span>
-          </p>
+        <div className="row between">
+          <span className="label">Float</span>
+          <span className="small text-faint">{state ? state.catalog.issuer.name : "Connecting"}</span>
         </div>
+        <p className="float">
+          {state ? formatUnits(state.float, decimals) : "0.00"} <span className="unit">{symbol}</span>
+        </p>
 
-        <form
-          className="stack"
-          style={{ gap: 18 }}
-          onSubmit={(event) => {
-            event.preventDefault();
-            onSell();
-          }}
-        >
-          <div className="field">
-            <label htmlFor="serial" className="label">
-              Serial number on the kit
-            </label>
-            <input
-              id="serial"
-              value={serial}
-              onChange={(event) => onSerialChange(event.target.value.toUpperCase())}
-              placeholder="SH-000000"
-              autoComplete="off"
-              spellCheck={false}
-              className="input"
-            />
-            {kitSerial && serial !== kitSerial && (
-              <button type="button" onClick={() => onSerialChange(kitSerial)} className="textlink">
-                Use the kit on this page ({kitSerial})
-              </button>
+        {showOutcome ? (
+          <div className="phone-out" aria-live="polite">
+            {typeof outcome === "string" ? (
+              <Trouble title="The sale did not start" body={outcome} onBack={back} />
+            ) : (
+              <Outcome result={outcome} money={money} onTypeOnKit={onTypeOnKit} canType={outcome.serial === kitSerial} onBack={back} />
             )}
           </div>
-
-          <fieldset>
-            <legend className="label mb-2">Days of light</legend>
-            <div className="plans">
-              {(state?.catalog.plans ?? []).map((p) => (
-                <label key={p.days}>
-                  <input type="radio" name="days" value={p.days} checked={p.days === days} onChange={() => onDaysChange(p.days)} className="sr-only" />
-                  <b>{p.days}</b>
-                  <span>
-                    {formatUnits(p.amount, decimals, 0)} {symbol}
-                  </span>
-                </label>
-              ))}
+        ) : (
+          <form
+            className="phone-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setDismissed(null);
+              onSell();
+            }}
+          >
+            <div className="field">
+              <label htmlFor="serial" className="label">
+                Kit serial
+              </label>
+              <input
+                id="serial"
+                value={serial}
+                onChange={(event) => onSerialChange(event.target.value.toUpperCase())}
+                placeholder="SH-000000"
+                autoComplete="off"
+                spellCheck={false}
+                className="input"
+              />
+              {kitSerial && serial !== kitSerial && (
+                <button type="button" onClick={() => onSerialChange(kitSerial)} className="textlink">
+                  Use the kit on this page
+                </button>
+              )}
             </div>
-          </fieldset>
 
-          <div className="stack" style={{ gap: 10 }}>
+            <fieldset>
+              <legend className="label mb-2">Days of light</legend>
+              <div className="plans">
+                {(state?.catalog.plans ?? []).map((p) => (
+                  <label key={p.days}>
+                    <input type="radio" name="days" value={p.days} checked={p.days === days} onChange={() => onDaysChange(p.days)} className="sr-only" />
+                    <b>{p.days}</b>
+                    <span>{formatUnits(p.amount, decimals, 0)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
             <button type="submit" disabled={!state || !plan || !serial || paying} className="btn big block">
               {paying ? (
-                "Paying the solar company…"
+                "Paying…"
               ) : plan ? (
-                <>
-                  Sell {daysLabel(days)} for {money(plan.amount)} <Arrow />
-                </>
+                `Sell ${daysLabel(days)} for ${money(plan.amount)}`
               ) : (
                 "Sell"
               )}
             </button>
-            {retail !== null && (
-              <p className="hint">
-                Take the customer&rsquo;s cash first. Suggested price {money(retail.toString())}, so you keep {state?.catalog.suggestedMarginPct}%.
-              </p>
-            )}
-          </div>
-        </form>
-
-        <div aria-live="polite" className="empty:hidden">
-          {error && phase !== "paying" && (
-            <div className="note refuse arrive">
-              <b>The sale did not start</b>
-              <p className="small mt-1">{error}</p>
-            </div>
-          )}
-
-          {result && phase !== "paying" && !error && (
-            <Outcome key={result.receipt?.paymentHash ?? result.status} result={result} money={money} onTypeOnKit={onTypeOnKit} canType={result.serial === kitSerial} />
-          )}
-        </div>
-
-        {state && state.purchases.length > 0 && (
-          <div>
-            <span className="label">Recent sales</span>
-            <ul className="plain-list small mt-1">
-              {state.purchases.slice(0, 4).map((p) => (
-                <li key={p.paymentHash} className="flex items-center justify-between gap-3" style={{ padding: "9px 0" }}>
-                  <span className="min-w-0 text-ink">
-                    {p.serial}, {daysLabel(p.days)}
-                    <span className="block text-xs text-faint">{timeAgo(p.createdAt)}</span>
-                  </span>
-                  <span className={`shrink-0 whitespace-nowrap ${p.status === "paid" ? "code sm" : ""}`}>
-                    {p.status === "paid" && p.code ? groupCode(p.code) : p.status === "failed" ? "not charged" : p.status}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          </form>
         )}
       </div>
     </div>
   );
 }
 
-function Outcome({ result, money, onTypeOnKit, canType }: { result: PurchaseResult; money: (a: string) => string; onTypeOnKit: (code: string) => void; canType: boolean }) {
+function Trouble({ title, body, foot, onBack }: { title: string; body?: string; foot?: string; onBack: () => void }) {
+  return (
+    <>
+      <div className="mid arrive">
+        <h3>{title}</h3>
+        {body && <p className="text-muted">{body}</p>}
+        {foot && <p className="small text-faint">{foot}</p>}
+      </div>
+      <div className="acts">
+        <button type="button" onClick={onBack} className="btn big block plain">
+          Back
+        </button>
+      </div>
+    </>
+  );
+}
+
+function Outcome(props: { result: PurchaseResult; money: (a: string) => string; onTypeOnKit: (code: string) => void; canType: boolean; onBack: () => void }) {
+  const { result, money, onTypeOnKit, canType, onBack } = props;
   const [copied, setCopied] = useState(false);
 
   if (result.status === "paid" && result.code && result.receipt) {
     const code = result.code;
-    const spent = BigInt(result.float.before) - BigInt(result.float.after);
     return (
-      <div className="envelope arrive">
-        <span className="label">
-          Code for {result.serial}, {daysLabel(result.days)}
-        </span>
-        <p className="code surface mt-3 select-all">{groupCode(code)}</p>
-        <p className="small mt-3 text-muted">
-          Paid in {result.receipt.settledMs} ms. {money(spent.toString())} left your float, {money(result.receipt.fee)} of it the route fee.
-        </p>
-        <div className="row mt-4">
-          {canType && (
-            <button type="button" onClick={() => onTypeOnKit(code)} className="btn slim">
+      <>
+        <div className="mid arrive">
+          <span className="label">Code for {result.serial}</span>
+          <p className="code surface select-all">{groupCode(code)}</p>
+          <p className="small text-muted">
+            {daysLabel(result.days)} of light. Paid in {result.receipt.settledMs} ms, {money(result.receipt.fee)} route fee.
+          </p>
+        </div>
+        <div className="acts">
+          {canType ? (
+            <button type="button" onClick={() => onTypeOnKit(code)} className="btn big block">
               Type it on the kit
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              void navigator.clipboard?.writeText(code);
-              setCopied(true);
-            }}
-            className="btn slim plain"
-          >
-            {copied ? "Copied" : "Copy code"}
-          </button>
+          ) : null}
+          <div className="row" style={{ gap: 22 }}>
+            <button
+              type="button"
+              className="textlink"
+              onClick={() => {
+                void navigator.clipboard?.writeText(code);
+                setCopied(true);
+              }}
+            >
+              {copied ? "Copied" : "Copy code"}
+            </button>
+            <button type="button" className="textlink" onClick={onBack}>
+              Sell another
+            </button>
+          </div>
         </div>
-        {canType && <p className="hint mt-3">The shortcut only saves you typing. A real kit has no connection: someone reads the code out and keys it in.</p>}
-      </div>
+      </>
     );
   }
 
-  if (result.status === "pending") {
-    return (
-      <div className="note arrive">
-        <b>Payment still in transit</b>
-        <p className="small mt-1">{result.error}</p>
-      </div>
-    );
-  }
+  if (result.status === "pending") return <Trouble title="Payment still in transit" body={result.error} onBack={onBack} />;
 
+  const failed = result.checks.filter((c) => !c.ok).map((c) => c.label);
   return (
-    <div className="note refuse arrive">
-      <b>{result.status === "refused" ? "Invoice refused, nothing paid" : "No code, no charge"}</b>
-      <p className="small mt-1">{result.error}</p>
-      {result.status === "refused" && (
-        <ul className="small mt-2 list-disc pl-5">
-          {result.checks
-            .filter((c) => !c.ok)
-            .map((c) => (
-              <li key={c.label}>Failed: {c.label}</li>
-            ))}
-        </ul>
-      )}
-      <p className="small mt-2 text-muted">
-        {result.float.before === result.float.after ? `Float unchanged at ${money(result.float.after)}.` : `Float is now ${money(result.float.after)}.`}
-      </p>
-    </div>
+    <Trouble
+      title={result.status === "refused" ? "Invoice refused, nothing paid" : "No code, no charge"}
+      body={result.status === "refused" && failed.length ? `Failed: ${failed.join("; ")}.` : result.error}
+      foot={result.float.before === result.float.after ? `Float unchanged at ${money(result.float.after)}.` : `Float is now ${money(result.float.after)}.`}
+      onBack={onBack}
+    />
   );
 }

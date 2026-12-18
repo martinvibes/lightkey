@@ -2,7 +2,7 @@
 
 import { daysLabel, formatUnits, timeAgo } from "@/lib/format";
 import { groupCode } from "@/lib/preimage";
-import type { IssuerDashboard } from "@/lib/types";
+import type { IssuerDashboard, NetworkStatus } from "@/lib/types";
 import { Lines } from "./ui";
 
 const STATUS: Record<string, string> = {
@@ -12,7 +12,7 @@ const STATUS: Record<string, string> = {
   expired: "Expired unpaid",
 };
 
-export default function IssuerLog({ data }: { data: IssuerDashboard | null }) {
+export default function IssuerLog({ data, network }: { data: IssuerDashboard | null; network: NetworkStatus | null }) {
   return (
     <>
       <div className="act-head">
@@ -77,6 +77,13 @@ export default function IssuerLog({ data }: { data: IssuerDashboard | null }) {
           </table>
         )}
       </div>
+
+      {network?.agentToHub && network.hubToIssuer && (
+        <p className="small mt-5 text-muted" data-reveal>
+          In the channels right now: the agent can send {formatUnits(network.agentToHub.local)} {network.asset}, the hub can forward{" "}
+          {formatUnits(network.hubToIssuer.local)}, and {formatUnits(network.hubToIssuer.remote)} sits on the solar company&rsquo;s side.
+        </p>
+      )}
     </>
   );
 }
