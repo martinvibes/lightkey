@@ -36,6 +36,8 @@ export type Payment = {
 
 export type Channel = {
   channel_id: string;
+  /** The funding transaction's hash followed by a 4-byte output index. */
+  channel_outpoint?: string | null;
   pubkey: string;
   is_public: boolean;
   state: { state_name: string };

@@ -1147,6 +1147,360 @@
   .foot p {
     max-width: 46em;
   }
+  .foot-links {
+    display: flex;
+    gap: 22px;
+  }
+
+  /* ------------------------------------------------------------------- docs */
+
+  /* One long page a reader can check things against: a list of sections, then a single column. */
+  .docs {
+    background: var(--bg);
+    color: var(--ink);
+    padding: clamp(104px, 12vw, 150px) 0 clamp(72px, 10vw, 130px);
+  }
+  .docs-grid {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 780px);
+    gap: clamp(40px, 7vw, 120px);
+    align-items: start;
+  }
+  .docs-nav {
+    position: sticky;
+    top: 104px;
+    display: grid;
+    font-size: 0.875rem;
+  }
+  .docs-nav a {
+    padding: 7px 0 7px 16px;
+    border-left: 1px solid var(--line);
+    color: var(--faint);
+    text-decoration: none;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .docs-nav a:hover {
+    color: var(--ink);
+  }
+  .docs-nav a[aria-current] {
+    border-left-color: var(--lamp);
+    color: var(--ink);
+  }
+  .top-links a[aria-current] {
+    color: var(--ink);
+  }
+  .docs-head h1 {
+    font-size: clamp(2.3rem, 4.6vw, 3.6rem);
+    line-height: 1.03;
+    text-wrap: balance;
+  }
+  .docs-head .lede {
+    margin-top: 24px;
+  }
+  .docs-head .terms {
+    margin-top: clamp(32px, 4vw, 48px);
+  }
+  .docs-body > section {
+    margin-top: clamp(56px, 7vw, 92px);
+    padding-top: clamp(28px, 3.4vw, 40px);
+    border-top: 1px solid var(--line-2);
+  }
+  .docs-body h2 {
+    font-size: clamp(1.55rem, 2.5vw, 2rem);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+  .docs-body section > p,
+  .api-group > p {
+    margin-top: 16px;
+    max-width: 62ch;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .docs-body section > h2 + p {
+    margin-top: 18px;
+  }
+  .docs-body p a {
+    color: var(--ink);
+  }
+  .docs-body code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+  }
+  .docs-body p code,
+  .docs-body dd code {
+    padding: 0.14em 0.42em;
+    border-radius: 6px;
+    background: var(--raised);
+    color: var(--ink);
+  }
+  .docs-body pre {
+    margin-top: 24px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--panel);
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    overflow-x: auto;
+  }
+  .docs-body pre i {
+    font-style: normal;
+    color: var(--faint);
+  }
+  .docs-body .console,
+  .docs-body .pair {
+    margin-top: 28px;
+  }
+  .docs-body .pair {
+    gap: 28px clamp(24px, 4vw, 48px);
+  }
+  .docs-body .console + p,
+  .docs-body .pair + p,
+  .docs-body pre + p {
+    margin-top: 24px;
+  }
+  .docs-end {
+    margin-top: 32px;
+  }
+  .proof .line p {
+    text-wrap: pretty;
+  }
+  .proof a.hex {
+    color: var(--ink);
+    text-decoration-color: var(--faint);
+  }
+  .proof a.hex:hover {
+    color: var(--lamp);
+    text-decoration-color: currentColor;
+  }
+
+  /* Name on the left, what it means on the right. */
+  .terms {
+    margin: 24px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .terms > div {
+    display: grid;
+    grid-template-columns: minmax(0, 13.5em) minmax(0, 1fr);
+    gap: 4px 28px;
+    align-items: baseline;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .terms dt {
+    font-weight: 520;
+    letter-spacing: -0.01em;
+  }
+  .terms dd {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    text-wrap: pretty;
+  }
+  .terms.api > div {
+    grid-template-columns: minmax(0, 19.5em) minmax(0, 1fr);
+  }
+  .terms.api dt {
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+  .terms.api dt b {
+    display: inline-block;
+    min-width: 3.4em;
+    font-weight: 500;
+    color: var(--lamp);
+  }
+  .api-group {
+    margin-top: 36px;
+  }
+  .api-group .terms {
+    margin-top: 16px;
+  }
+
+  /* A sale, message by message. It is a real sequence, so it is numbered. */
+  .ladder {
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 0;
+    counter-reset: rung;
+    border-top: 1px solid var(--line);
+  }
+  .ladder li {
+    counter-increment: rung;
+    display: grid;
+    grid-template-columns: 2.6em minmax(0, 13.5em) minmax(0, 1fr);
+    gap: 4px 16px;
+    align-items: baseline;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .ladder li::before {
+    content: counter(rung, decimal-leading-zero);
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    color: var(--lamp);
+  }
+  .ladder .hop {
+    display: grid;
+    gap: 3px;
+  }
+  .ladder .hop b {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-weight: 520;
+    letter-spacing: -0.01em;
+  }
+  .ladder .hop svg {
+    width: 0.85em;
+    height: 0.85em;
+    color: var(--faint);
+  }
+  .ladder .hop small {
+    font-size: 0.8125rem;
+    color: var(--faint);
+  }
+  .ladder p {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    text-wrap: pretty;
+  }
+  .ladder.plain li {
+    grid-template-columns: 2.6em minmax(0, 1fr);
+    padding: 13px 0;
+  }
+  .ladder.plain p {
+    color: var(--ink);
+  }
+
+  /* The secret, byte by byte. The four lit bytes are the code. */
+  .bytes {
+    display: grid;
+    grid-template-columns: repeat(32, minmax(0, 1fr));
+    gap: 3px;
+    margin-top: 28px;
+    font-family: var(--mono);
+    font-size: 0.625rem;
+  }
+  .bytes i {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 1.3;
+    border-radius: 4px;
+    background: var(--raised);
+    color: var(--faint);
+    font-style: normal;
+  }
+  .bytes i.v {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    color: var(--ink);
+  }
+  .bytes i.c {
+    background: var(--lamp);
+    color: var(--lamp-ink);
+    font-weight: 600;
+  }
+  .bytes-key {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 24px;
+    margin: 18px 0 0;
+    font-size: 0.875rem;
+  }
+  .bytes-key dt {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 520;
+  }
+  .bytes-key dt::before {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--raised);
+  }
+  .bytes-key .v dt::before {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+  .bytes-key .c dt::before {
+    background: var(--lamp);
+  }
+  .bytes-key dd {
+    margin: 4px 0 0;
+    color: var(--muted);
+  }
+  .bytes-key + p {
+    margin-top: 24px;
+  }
+
+  @media (max-width: 900px) {
+    .docs-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 30px;
+    }
+    /* The section list becomes one row that scrolls sideways. */
+    .docs-nav {
+      position: static;
+      display: flex;
+      gap: 6px;
+      margin: 0 calc(-1 * var(--pad));
+      padding: 0 var(--pad);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .docs-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .docs-nav a,
+    .docs-nav a[aria-current] {
+      flex: none;
+      padding: 7px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+  }
+  @media (max-width: 640px) {
+    .terms > div,
+    .terms.api > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ladder li {
+      grid-template-columns: 2.6em minmax(0, 1fr);
+    }
+    .ladder li > p {
+      grid-column: 2;
+    }
+    .ladder .hop {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 12px;
+    }
+    .bytes {
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+    }
+    .bytes-key {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .docs-body pre {
+      font-size: 0.8125rem;
+    }
+  }
 
   /* --------------------------------------------------------------- the stage */
 
@@ -1711,6 +2065,15 @@
   }
   /* The links go before the bar gets tight; the status pill and the button stay. */
   @media (max-width: 1020px) {
+    .top-links {
+      margin-right: 0;
+    }
+    .top-links a:not(.keep) {
+      display: none;
+    }
+  }
+  /* On the narrowest phones only the button fits; the page's last section links to the docs. */
+  @media (max-width: 359px) {
     .top-links {
       display: none;
     }

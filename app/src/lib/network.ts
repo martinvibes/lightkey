@@ -34,10 +34,13 @@ async function linkBalance(node: FiberNode, peer: string) {
     (c) => c.pubkey === peer && c.state.state_name === "ChannelReady" && sameScript(c.funding_udt_type_script, asset.udtTypeScript),
   );
   if (!channel) return null;
+  const outpoint = channel.channel_outpoint ?? "";
   return {
     local: fromHex(channel.local_balance).toString(),
     remote: fromHex(channel.remote_balance).toString(),
     feePpm: Number(fromHex(channel.tlc_fee_proportional_millionths)),
+    /** The on-chain transaction that locked this channel's money, so anyone can look it up. */
+    fundingTx: /^0x[0-9a-f]{72}$/i.test(outpoint) ? outpoint.slice(0, 66) : null,
   };
 }
 

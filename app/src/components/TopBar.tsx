@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { REPO } from "@/lib/docs";
 import { useReveal } from "@/lib/motion";
 import { Mark } from "./ui";
 
 /** The bar floats over every section, so it takes its ink from whichever one is under it. */
-export default function TopBar() {
+export default function TopBar({ page = "home" }: { page?: "home" | "docs" }) {
+  const home = page === "home";
   const bar = useRef<HTMLElement>(null);
   useReveal();
 
@@ -35,16 +38,33 @@ export default function TopBar() {
 
   return (
     <header ref={bar} className="top">
-      <a href="#top" className="wordmark" aria-label="LightKey, back to the top">
-        <Mark />
-        LightKey
-      </a>
+      {home ? (
+        <a href="#top" className="wordmark" aria-label="LightKey, back to the top">
+          <Mark />
+          LightKey
+        </a>
+      ) : (
+        <Link href="/" className="wordmark" aria-label="LightKey, home">
+          <Mark />
+          LightKey
+        </Link>
+      )}
       <div className="top-end">
-        <nav className="top-links" aria-label="On this page">
-          <a href="#check">Receipt</a>
-          <a href="#how">How it works</a>
-          <a href="#real">What is real</a>
-          <a href="https://github.com/martinvibes/lightkey">GitHub</a>
+        <nav className="top-links" aria-label="Site">
+          {home ? (
+            <>
+              <a href="#check">Receipt</a>
+              <a href="#how">How it works</a>
+              <a href="#real">What is real</a>
+            </>
+          ) : (
+            <Link href="/#demo">Demo</Link>
+          )}
+          {/* The one link that leads to another page stays when the bar gets tight. */}
+          <Link href="/docs" className="keep" aria-current={home ? undefined : "page"}>
+            Docs
+          </Link>
+          <a href={REPO}>GitHub</a>
         </nav>
         <span className="pill net" role="status">
           <span className="dot" />
@@ -53,9 +73,15 @@ export default function TopBar() {
           <span data-when="cut">Solar company offline</span>
           <span data-when="down">Nodes offline</span>
         </span>
-        <a className="btn slim" href="#demo">
-          Try the demo
-        </a>
+        {home ? (
+          <a className="btn slim" href="#demo">
+            Try the demo
+          </a>
+        ) : (
+          <Link className="btn slim" href="/#demo">
+            Try the demo
+          </Link>
+        )}
       </div>
     </header>
   );

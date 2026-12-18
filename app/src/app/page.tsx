@@ -1,10 +1,10 @@
 import Demo from "@/components/Demo";
 import Hero from "@/components/Hero";
 import TopBar from "@/components/TopBar";
+import Link from "next/link";
 import { Arrow, Lines } from "@/components/ui";
 import { Veil } from "@/components/Veil";
-
-const REPO = "https://github.com/martinvibes/lightkey";
+import { REAL, REPO, SIMULATED } from "@/lib/docs";
 
 const STEPS = [
   {
@@ -42,22 +42,6 @@ const LIMITS = [
     title: "Cash and keypad sit outside the exchange",
     body: "The agent still has to collect cash, and someone still has to type nine digits. LightKey only removes the risk between the agent and the solar company.",
   },
-];
-
-const REAL = [
-  "Three Fiber nodes on CKB testnet, joined by two funded channels.",
-  "Every invoice is created and signed by the solar company\u2019s node.",
-  "Every sale is a two-hop payment, and the secret comes back from the agent\u2019s own node.",
-  "The codes come from EnAccess\u2019s OpenPAYGO library, the algorithm real kits run.",
-  "The outage switch really drops the hub\u2019s connection to the solar company.",
-];
-
-const SIMULATED = [
-  "The kit is a keypad in your browser, not hardware. Its code check is the real one.",
-  "The agent\u2019s app and the solar company\u2019s service share one server.",
-  "The customer\u2019s cash, and reading the code out loud.",
-  "Prices are in testnet CKB, not a stablecoin.",
-  "Every visitor spends from the same float.",
 ];
 
 export default function Home() {
@@ -172,9 +156,9 @@ export default function Home() {
             <a className="btn big" href="#demo">
               Try the demo <Arrow />
             </a>
-            <a className="btn big plain" href={REPO}>
-              Read the code
-            </a>
+            <Link className="btn big plain" href="/docs">
+              Read the docs
+            </Link>
           </div>
         </section>
       </main>
@@ -185,7 +169,10 @@ export default function Home() {
             Built for the Nervos &ldquo;Show Me the Use Case&rdquo; Fiber Network hackathon, December 2026. Codes follow the open OpenPAYGO Token standard
             maintained by EnAccess.
           </p>
-          <a href={REPO}>github.com/martinvibes/lightkey</a>
+          <nav className="foot-links" aria-label="More">
+            <Link href="/docs">Docs</Link>
+            <a href={REPO}>GitHub</a>
+          </nav>
         </div>
       </footer>
     </div>
