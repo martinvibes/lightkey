@@ -42,18 +42,33 @@ if ! "$root/fiber/scripts/init-nodes.sh" | sed 's/^/[lightkey] /'; then
 fi
 
 declare -A pid
-start_node() {
-  "$root/fiber/scripts/start-node.sh" "$1" >>"$state/logs/$1.log" 2>&1 &
-  pid[$1]=$!
-  say "node $1 started (pid ${pid[$1]})"
+setup=""
+web=""
+stop() {
+  say "stopping"
+  kill $setup $web "${pid[@]}" 2>/dev/null
+  wait
+  exit "${1:-0}"
 }
-for name in "${nodes[@]}"; do start_node "$name"; done
+trap 'stop 0' TERM INT
 
 # The page is up straight away; it shows the links as down until setup is done.
 cd "$root/app"
 node_modules/.bin/next start --hostname 0.0.0.0 --port "$PORT" &
 web=$!
 say "web app started on port $PORT (pid $web)"
+
+start_node() {
+  "$root/fiber/scripts/start-node.sh" "$1" >>"$state/logs/$1.log" 2>&1 &
+  pid[$1]=$!
+  say "node $1 started (pid ${pid[$1]})"
+}
+# One at a time: every node asks the public CKB endpoint for the same contract
+# cells as it starts, and three at once can get one of them refused.
+for name in "${nodes[@]}"; do
+  start_node "$name"
+  sleep 3
+done
 
 # Funding and channels. Safe to repeat, so it runs on every start and retries
 # until it succeeds: a few minutes the first time, seconds afterwards.
@@ -72,14 +87,6 @@ say "web app started on port $PORT (pid $web)"
   say "setup finished: agent -> hub -> issuer is ready"
 ) &
 setup=$!
-
-stop() {
-  say "stopping"
-  kill "$setup" "$web" "${pid[@]}" 2>/dev/null
-  wait
-  exit "${1:-0}"
-}
-trap 'stop 0' TERM INT
 
 tick=0
 while true; do

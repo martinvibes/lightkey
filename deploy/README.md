@@ -1,10 +1,54 @@
-# Putting the demo on a server
+# Hosting the demo
 
-The demo needs a machine that stays on, because the three Fiber nodes hold channel state and must be reachable when someone presses "Sell". A small Ubuntu server is enough: Ubuntu 22.04 or 24.04, ports 80 and 443 open, and 2 GB of memory. The nodes use about 25 MB each; the memory is for building the web app.
+The demo needs a machine that stays on, because the three Fiber nodes hold channel state and must be reachable when someone presses "Sell". There are two ways to run it: one container on Railway, which is how the public demo is hosted, or your own Ubuntu server.
+
+## Railway
+
+The [Dockerfile](../Dockerfile) builds one image with the web app and the Fiber node binary (downloaded and checked against the release checksum). [railway/entrypoint.sh](railway/entrypoint.sh) starts the web app and the issuer, hub and agent nodes, claims testnet CKB from the faucet, opens the two channels, and restarts any node that exits. Node keys, channel state and the sales database are kept on a volume mounted at `/data`, so they survive restarts and redeploys.
+
+With the [Railway CLI](https://docs.railway.com/guides/cli) logged in, from the repository root:
+
+```sh
+railway init --name lightkey
+railway add --service lightkey --variables "PORT=3000" --variables "RAILWAY_DEPLOYMENT_DRAINING_SECONDS=25"
+railway service link lightkey
+railway volume add --mount-path /data
+railway up --service lightkey --ci
+railway domain --service lightkey --port 3000
+```
+
+The page answers as soon as the container starts. Sales work once the channels are open, which took about four minutes on the first start: the faucet pays out in seconds, and each channel waits for confirmations on CKB testnet. Later starts find the channels on the volume and are ready in under a minute.
+
+To ship new code, run `railway up --service lightkey --ci` again. The running container is stopped before the new one starts, because only one container can hold the volume, so the demo is away for about half a minute.
+
+```sh
+railway logs --service lightkey                       # container log; setup progress is prefixed [setup]
+railway ssh --service lightkey tail -n 50 /data/logs/hub.log   # one node's own log
+```
+
+What is on the volume:
+
+| Path | What it is |
+| --- | --- |
+| `/data/nodes` | The three nodes' keys and channel state |
+| `/data/key-password` | The password that encrypts the node keys on disk, generated on first start |
+| `/data/app` | The kits and sales database |
+| `/data/logs` | Node logs, trimmed when they pass 20 MB |
+
+Things to know on Railway:
+
+- Run one replica only. Two containers cannot share the channel state.
+- Deleting the volume deletes the node keys, so the channels and the faucet coins behind them are gone. The next start then begins again from the faucet.
+- The first start depends on the public testnet faucet. If it refuses, the container keeps retrying every minute and says so in the log.
+- This was checked on Railway on 18 December 2026: a first start from an empty volume, a sale, the outage switch, and a redeploy that kept the channels and the float.
+
+## Your own Ubuntu server
+
+A small Ubuntu server is enough: Ubuntu 22.04 or 24.04, ports 80 and 443 open, and 2 GB of memory. The nodes use about 25 MB each; the memory is for building the web app.
 
 `setup-server.sh` has not yet been run on a real server. Read its output as it goes.
 
-## Steps
+### Steps
 
 1. Copy the repository to the server, for example into `/opt/lightkey`.
 
@@ -21,7 +65,7 @@ The demo needs a machine that stays on, because the three Fiber nodes hold chann
 
 4. Open `https://<hostname>` and sell a bundle.
 
-## What it leaves running
+### What it leaves running
 
 | Service | What it is |
 | --- | --- |
@@ -37,8 +81,8 @@ journalctl -u lightkey-node-hub -f     # one node's log
 sudo systemctl restart lightkey-app    # after pulling new code: cd app && npm ci && npm run build first
 ```
 
-## Things to know
+## Things to know on either host
 
-- The password that encrypts the node keys on disk is generated once into `/etc/lightkey/env`, readable by root only. The keys themselves are in `fiber/nodes/<name>/ckb/key`. These are testnet keys holding faucet coins.
-- Kits and sales are stored in `app/data/lightkey.sqlite`. Deleting that file resets the demo's records, but not the channel balances.
+- These are testnet keys holding faucet coins. On the Ubuntu server the password that encrypts them on disk is generated once into `/etc/lightkey/env`, readable by root only, and the keys are in `fiber/nodes/<name>/ckb/key`.
+- Kits and sales are stored in `lightkey.sqlite`, under `app/data` on the server and `/data/app` on Railway. Deleting that file resets the demo's records, but not the channel balances.
 - The demo is open to anyone with the link. Every visitor spends the same agent float, and anyone can press the "cut the issuer off" switch, which heals itself after 90 seconds. There is no login and no rate limit.
