@@ -321,3 +321,5 @@ npm run build
 ## Credits
 
 Codes follow the OpenPAYGO Token standard by [EnAccess](https://enaccess.org) (MIT). Payments run on the [Fiber Network](https://github.com/nervosnetwork/fiber) by Nervos.
+
+Demo video: the music is "Piano Reflections" by Ahjay Stelino, from [Mixkit](https://mixkit.co/free-stock-music/tag/calm/) (Mixkit Stock Music Free License). The sound effects are from [Pixabay](https://pixabay.com/sound-effects/) (Pixabay Content License). The voice is the author's own.
