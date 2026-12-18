@@ -140,21 +140,27 @@ The invoice is the company's signed statement of the deal. The agent's service r
 ### What runs where
 
 ```mermaid
-flowchart LR
-  subgraph Browser
+flowchart TB
+  subgraph B["In the browser"]
     P["Agent's phone"]
-    K["Kit keypad<br/>OpenPAYGO check, offline"]
+    K["Kit keypad<br/>checks the code offline"]
     R["Receipt check<br/>signer recovery and sha256"]
   end
-  P --> AS["Agent service<br/>seven checks, then pays"]
-  AS -->|"HTTP: catalog, quote, receipt"| IS["Solar company service<br/>kits, code numbers, invoices"]
-  AS -->|JSON-RPC| AN[("Agent's Fiber node")]
-  IS -->|JSON-RPC| IN[("Solar company's Fiber node")]
-  AN ---|channel| HN[("Hub Fiber node")]
+  subgraph S["One server"]
+    AS["Agent service<br/>seven checks, then pays"]
+    IS["Solar company service<br/>kits, code numbers, invoices"]
+  end
+  subgraph F["Fiber nodes on CKB testnet"]
+    AN[("Agent's node")]
+    HN[("Hub node")]
+    IN[("Solar company's node")]
+  end
+  P --> AS
+  AS -->|"HTTP: catalog, quote, receipt"| IS
+  AS -->|JSON-RPC| AN
+  IS -->|JSON-RPC| IN
+  AN ---|channel| HN
   HN ---|channel| IN
-  AN -.-> C[("CKB testnet")]
-  HN -.-> C
-  IN -.-> C
 ```
 
 ## How Fiber is used
