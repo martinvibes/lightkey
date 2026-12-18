@@ -95,6 +95,10 @@ export default function SolarKit({ kit, onKitChange, entry, onEntryChange, submi
   };
 
   const lit = kit ? isLit(kit) : false;
+  // The key for the last digit entered dips, whether a finger or the demo shortcut pressed it.
+  // Two identical animations take turns so that the same digit twice in a row dips twice.
+  const tapped = entry.slice(-1);
+  const tap = entry.length % 2 ? "tap-a" : "tap-b";
   const main = message
     ? message.message
     : entry
@@ -125,7 +129,7 @@ export default function SolarKit({ kit, onKitChange, entry, onEntryChange, submi
             <button
               key={key}
               type="button"
-              className={`key ${key === "#" ? "key-enter" : ""} flex h-12 flex-col items-center justify-center text-xl font-semibold`}
+              className={`key ${key === "#" ? "key-enter" : ""} ${key === tapped ? tap : ""} flex h-12 flex-col items-center justify-center text-xl font-semibold`}
               onClick={() => press(key)}
               aria-label={key === "*" ? "Clear" : key === "#" ? "Enter code" : key}
             >

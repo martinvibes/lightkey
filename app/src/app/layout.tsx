@@ -17,10 +17,17 @@ const instrument = localFont({
 /** Only the kit's display uses this one. */
 const lcd = VT323({ variable: "--font-lcd-face", weight: "400", subsets: ["latin"], display: "swap" });
 
+const title = "LightKey: pay for light, the code comes with it";
+const description =
+  "Any shop agent can sell unlock codes for pay-as-you-go solar kits from one float. The code is the secret that completes the Fiber payment, so the agent's money leaves only when the code arrives.";
+
 export const metadata: Metadata = {
-  title: "LightKey: pay for light, the code comes with it",
-  description:
-    "Any shop agent can sell unlock codes for pay-as-you-go solar kits from one float. The code is the secret that completes the Fiber payment, so the agent's money leaves only when the code arrives.",
+  // Link previews need absolute addresses. This is where the demo is hosted.
+  metadataBase: new URL(process.env.LIGHTKEY_SITE_URL ?? "https://lightkey-production.up.railway.app"),
+  title,
+  description,
+  openGraph: { title, description, url: "/", siteName: "LightKey", type: "website" },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export const viewport: Viewport = {

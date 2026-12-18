@@ -50,7 +50,7 @@ export default function TopBar() {
           <span className="dot" />
           <span data-when="wait">Connecting</span>
           <span data-when="live">Fiber testnet live</span>
-          <span data-when="cut">Issuer cut off</span>
+          <span data-when="cut">Solar company offline</span>
           <span data-when="down">Nodes offline</span>
         </span>
         <a className="btn slim" href="#demo">

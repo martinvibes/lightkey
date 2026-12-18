@@ -12,7 +12,13 @@ const STATUS: Record<string, string> = {
   expired: "Expired unpaid",
 };
 
-export default function IssuerLog({ data, network }: { data: IssuerDashboard | null; network: NetworkStatus | null }) {
+export default function IssuerLog({
+  data,
+  network,
+}: {
+  data: IssuerDashboard | null;
+  network: NetworkStatus | null;
+}) {
   return (
     <>
       <div className="act-head">
@@ -25,8 +31,9 @@ export default function IssuerLog({ data, network }: { data: IssuerDashboard | n
           ]}
         </Lines>
         <p className="lede" data-reveal>
-          What {data?.issuer.name ?? "the solar company"} sees. It never gave the agent an account or a credit line, and a code shows here only after it was
-          paid for.
+          What {data?.issuer.name ?? "the solar company"} sees. It never gave
+          the agent an account or a credit line, and a code shows here only
+          after it was paid for.
         </p>
       </div>
 
@@ -47,18 +54,22 @@ export default function IssuerLog({ data, network }: { data: IssuerDashboard | n
 
       <div className="sheet mt-8 overflow-x-auto" data-reveal>
         {!data ? (
-          <p className="sheet-pad text-muted">Loading the solar company&rsquo;s records.</p>
+          <p className="sheet-pad text-muted">
+            Loading the solar company&rsquo;s records.
+          </p>
         ) : data.sales.length === 0 ? (
-          <p className="sheet-pad text-muted">No sales yet. The first one you make shows up here.</p>
+          <p className="sheet-pad text-muted">
+            No sales yet. The first one you make shows up here.
+          </p>
         ) : (
           <table className="ledger">
             <thead>
               <tr>
                 <th>Kit</th>
                 <th>Bundle</th>
-                <th className="end">Price</th>
+                <th className="end wide-only">Price</th>
                 <th>Code released</th>
-                <th>Age</th>
+                <th className="wide-only">Age</th>
               </tr>
             </thead>
             <tbody>
@@ -66,11 +77,23 @@ export default function IssuerLog({ data, network }: { data: IssuerDashboard | n
                 <tr key={sale.paymentHash}>
                   <td className="font-mono text-sm">{sale.serial}</td>
                   <td>{daysLabel(sale.days)}</td>
-                  <td className="end num">
-                    {formatUnits(sale.amount)} <span className="unit">{sale.asset}</span>
+                  <td className="end num wide-only">
+                    {formatUnits(sale.amount)}{" "}
+                    <span className="unit">{sale.asset}</span>
                   </td>
-                  <td>{sale.code ? <span className="code sm">{groupCode(sale.code)}</span> : <span className="text-muted">None. {STATUS[sale.status]}</span>}</td>
-                  <td className="text-muted">{timeAgo(sale.createdAt).replace(" ago", "")}</td>
+                  <td>
+                    {sale.code ? (
+                      <span className="code sm">{groupCode(sale.code)}</span>
+                    ) : (
+                      <span className="text-muted">
+                        <span className="wide-only">None. </span>
+                        {STATUS[sale.status]}
+                      </span>
+                    )}
+                  </td>
+                  <td className="text-muted wide-only">
+                    {timeAgo(sale.createdAt).replace(" ago", "")}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -80,8 +103,11 @@ export default function IssuerLog({ data, network }: { data: IssuerDashboard | n
 
       {network?.agentToHub && network.hubToIssuer && (
         <p className="small mt-5 text-muted" data-reveal>
-          In the channels right now: the agent can send {formatUnits(network.agentToHub.local)} {network.asset}, the hub can forward{" "}
-          {formatUnits(network.hubToIssuer.local)}, and {formatUnits(network.hubToIssuer.remote)} sits on the solar company&rsquo;s side.
+          In the channels right now: the agent can send{" "}
+          {formatUnits(network.agentToHub.local)} {network.asset}, the hub can
+          forward {formatUnits(network.hubToIssuer.local)}, and{" "}
+          {formatUnits(network.hubToIssuer.remote)} sits on the solar
+          company&rsquo;s side.
         </p>
       )}
     </>

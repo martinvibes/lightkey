@@ -73,10 +73,10 @@ async function issuerApi<T>(path: string, init?: RequestInit): Promise<T> {
       signal: AbortSignal.timeout(25_000),
     });
   } catch {
-    throw new Error("The issuer's service did not answer.");
+    throw new Error("The solar company's service did not answer.");
   }
   const body = (await res.json()) as T & { error?: string };
-  if (!res.ok) throw new Error(body.error ?? `The issuer's service returned ${res.status}.`);
+  if (!res.ok) throw new Error(body.error ?? `The solar company's service returned ${res.status}.`);
   return body;
 }
 
@@ -102,9 +102,9 @@ export async function float(): Promise<bigint> {
 function checkInvoice(invoice: Invoice, quote: Quote, expectedAmount: string, serial: string, days: number): Check[] {
   const udtAttr = invoiceAttr(invoice, "udt_script");
   return [
-    { label: "Payable only to the issuer's known key", ok: invoiceAttr(invoice, "payee_public_key") === pinned.__lightkeyIssuerPubkey },
+    { label: "Payable only to the solar company's known key", ok: invoiceAttr(invoice, "payee_public_key") === pinned.__lightkeyIssuerPubkey },
     // The node's parser also accepts unsigned invoices, so recover the signer from the invoice string itself.
-    { label: "Signature recovers to the issuer's key", ok: invoiceSignedBy(quote.invoice, pinned.__lightkeyIssuerPubkey ?? "") },
+    { label: "Signature recovers to the solar company's key", ok: invoiceSignedBy(quote.invoice, pinned.__lightkeyIssuerPubkey ?? "") },
     { label: "Price matches the published price list", ok: fromHex(invoice.amount) === BigInt(expectedAmount) },
     { label: `Names this device and bundle (${serial}, ${days} days)`, ok: invoiceAttr(invoice, "description") === `lightkey:v1:${serial}:${days}d` },
     { label: "Secret is locked with sha256", ok: invoiceAttr(invoice, "hash_algorithm") === "sha256" },
@@ -149,7 +149,7 @@ async function secretFor(payment: Payment, quote: Quote): Promise<{ preimage: st
     `/api/issuer/receipt/${quote.paymentHash}?token=${quote.receiptToken}`,
   );
   if (!(await preimageMatchesHash(preimage, quote.paymentHash))) {
-    throw new Error("The issuer's redelivered secret does not match the payment.");
+    throw new Error("The solar company's redelivered secret does not match the payment.");
   }
   return { preimage, source: "redelivery" };
 }
@@ -188,7 +188,7 @@ export async function buy(serial: string, days: number): Promise<PurchaseResult>
 
   const checks = checkInvoice(await node.parseInvoice(quote.invoice), quote, plan.amount, serial, days);
   if (checks.some((c) => !c.ok)) {
-    const error = "The issuer's invoice does not match the order, so it was not paid.";
+    const error = "The solar company's invoice does not match the order, so it was not paid.";
     savePurchase({ ...row, status: "refused", error });
     return { ...base, status: "refused", checks, error, float: { before: before.toString(), after: before.toString() } };
   }
@@ -245,10 +245,10 @@ export async function buy(serial: string, days: number): Promise<PurchaseResult>
 
 function explainFailure(raw: string | null): string {
   const text = raw ?? "";
-  if (/no path found|Failed to build route/i.test(text)) return "No route to the issuer right now, so nothing was sent.";
+  if (/no path found|Failed to build route/i.test(text)) return "No route to the solar company right now, so nothing was sent.";
   if (/expired|Expiry/i.test(text)) return "The quote expired before the payment arrived.";
   if (/insufficient|not enough|liquidity|balance/i.test(text)) return "Not enough float in the channel for this bundle.";
-  if (/Cancel/i.test(text)) return "The issuer withdrew this quote.";
+  if (/Cancel/i.test(text)) return "The solar company withdrew this quote.";
   return text ? `The payment did not go through (${text.slice(0, 140)}).` : "The payment did not go through.";
 }
 

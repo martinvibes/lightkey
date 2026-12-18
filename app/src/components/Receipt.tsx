@@ -8,8 +8,8 @@ import { Lines } from "./ui";
 
 /** What the agent's app checks on every invoice, shown before there is a sale to tick them off. */
 const CHECKS = [
-  "Payable only to the issuer's known key",
-  "Signature recovers to the issuer's key",
+  "Payable only to the solar company's known key",
+  "Signature recovers to the solar company's key",
   "Price matches the published price list",
   "Names this device and bundle",
   "Secret is locked with sha256",
