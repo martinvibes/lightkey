@@ -38,13 +38,12 @@ export default function IssuerLog({ data }: { data: IssuerDashboard | null }) {
         <p className="mt-5 text-mist">No sales yet. The first one you make shows up here.</p>
       ) : (
         <div className="mt-5 overflow-x-auto">
-          <table className="w-full min-w-[34rem] text-left text-sm whitespace-nowrap">
+          <table className="w-full min-w-[26rem] text-left text-sm whitespace-nowrap">
             <thead className="text-mist">
               <tr className="border-b border-line">
                 <th className="py-2 pr-3 font-medium">Kit</th>
                 <th className="py-2 pr-3 font-medium">Bundle</th>
                 <th className="py-2 pr-3 text-right font-medium">Price</th>
-                <th className="py-2 pr-3 font-medium">Outcome</th>
                 <th className="py-2 pr-3 font-medium">Code released</th>
                 <th className="py-2 font-medium">Age</th>
               </tr>
@@ -55,9 +54,14 @@ export default function IssuerLog({ data }: { data: IssuerDashboard | null }) {
                   <td className="py-2 pr-3">{sale.serial}</td>
                   <td className="py-2 pr-3">{daysLabel(sale.days)}</td>
                   <td className="py-2 pr-3 text-right tabular-nums">{formatUnits(sale.amount)}</td>
-                  <td className={`py-2 pr-3 ${sale.status === "paid" ? "text-ok" : "text-mist"}`}>{STATUS[sale.status]}</td>
                   <td className="py-2 pr-3">
-                    {sale.code ? <span className="font-lcd text-lg leading-none text-lamp">{groupCode(sale.code)}</span> : <span className="text-mist">not released</span>}
+                    {sale.code ? (
+                      <>
+                        <span className="font-lcd text-lg leading-none text-lamp">{groupCode(sale.code)}</span> <span className="text-ok">paid</span>
+                      </>
+                    ) : (
+                      <span className="text-mist">None. {STATUS[sale.status]}</span>
+                    )}
                   </td>
                   <td className="py-2 text-mist">{timeAgo(sale.createdAt).replace(" ago", "")}</td>
                 </tr>

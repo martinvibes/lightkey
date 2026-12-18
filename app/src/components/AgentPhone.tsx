@@ -111,14 +111,14 @@ export default function AgentPhone(props: Props) {
             <h3 className="text-sm font-medium text-mist">Recent sales</h3>
             <ul className="mt-2 space-y-1.5 text-sm">
               {state.purchases.slice(0, 4).map((p) => (
-                <li key={p.paymentHash} className="flex items-baseline justify-between gap-3">
-                  <span>
+                <li key={p.paymentHash} className="flex items-center justify-between gap-3">
+                  <span className="min-w-0">
                     {p.serial}, {daysLabel(p.days)}
+                    <span className="block text-xs text-mist">{timeAgo(p.createdAt)}</span>
                   </span>
-                  <span className={p.status === "paid" ? "font-lcd text-lg leading-none text-lamp" : "text-mist"}>
+                  <span className={`shrink-0 whitespace-nowrap ${p.status === "paid" ? "font-lcd text-xl leading-none text-lamp" : "text-mist"}`}>
                     {p.status === "paid" && p.code ? groupCode(p.code) : p.status === "failed" ? "not charged" : p.status}
                   </span>
-                  <span className="shrink-0 text-xs text-mist">{timeAgo(p.createdAt)}</span>
                 </li>
               ))}
             </ul>

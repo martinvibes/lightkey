@@ -86,7 +86,6 @@ def main():
 
     print(f"\n[1] agent -> hub -> issuer, {price} CKB for code {code:09d}")
     print(f"    status            : {payment['status']} in {took:.2f}s")
-    print(f"    hops              : {[len(r['nodes']) for r in payment.get('routers', [])]} node(s) on route")
     print(f"    preimage returned : {payment.get('payment_preimage')}")
     assert payment["status"] == "Success", payment.get("failed_error")
     assert payment["payment_preimage"] == expected, "preimage mismatch"

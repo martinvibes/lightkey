@@ -191,7 +191,7 @@ export default function Demo() {
           </p>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)_minmax(0,22rem)] lg:items-start lg:gap-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)_minmax(0,22rem)] lg:items-start lg:gap-8">
           <section aria-labelledby="agent-heading">
             <h2 id="agent-heading" className="text-xl font-bold">
               The agent&rsquo;s phone
@@ -247,7 +247,7 @@ export default function Demo() {
         </div>
       </div>
 
-      <div className="mt-16 grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div className="mt-16 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
         <section id="receipt" aria-labelledby="receipt-heading" className="panel scroll-mt-6 p-6">
           <h2 id="receipt-heading" className="text-2xl font-bold">
             Check it yourself

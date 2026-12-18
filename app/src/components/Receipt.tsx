@@ -6,7 +6,7 @@ import { bytesToHex, decodePreimage, groupCode, hexToBytes, sha256 } from "@/lib
 import type { PurchaseResult } from "@/lib/types";
 
 function Hex({ children }: { children: string }) {
-  return <code className="block overflow-x-auto rounded-lg bg-night px-3 py-2 font-mono text-[0.8rem] leading-relaxed whitespace-nowrap">{children}</code>;
+  return <code className="block rounded-lg bg-night px-3 py-2 font-mono text-[0.72rem] leading-relaxed break-all">{children}</code>;
 }
 
 /**
@@ -99,7 +99,7 @@ export default function Receipt({ result }: { result: PurchaseResult | null }) {
 
       <div>
         <h3 className="font-semibold">Where the code sits inside the secret</h3>
-        <p className="mt-2 overflow-x-auto font-mono text-[0.8rem] leading-loose whitespace-nowrap">
+        <p className="mt-2 font-mono text-[0.72rem] leading-loose break-all">
           <span className="rounded bg-rise px-1.5 py-1">{proof.version}</span>{" "}
           <span className="rounded bg-lamp px-1.5 py-1 font-semibold text-night">{proof.codeBytes}</span>{" "}
           <span className="text-mist">{proof.random}</span>
