@@ -1,35 +1,37 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, VT323 } from "next/font/google";
+import { VT323 } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  subsets: ["latin"],
+const geist = localFont({ src: "../fonts/geist.woff2", weight: "100 900", variable: "--font-geist", display: "swap" });
+const geistMono = localFont({ src: "../fonts/geist-mono.woff2", weight: "100 900", variable: "--font-geist-mono", display: "swap" });
+const instrument = localFont({
+  src: [
+    { path: "../fonts/instrument-serif.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/instrument-serif-italic.woff2", weight: "400", style: "italic" },
+  ],
+  variable: "--font-instrument",
   display: "swap",
 });
 
-const lcd = VT323({
-  variable: "--font-lcd-face",
-  weight: "400",
-  subsets: ["latin"],
-  display: "swap",
-});
+/** Only the kit's display uses this one. */
+const lcd = VT323({ variable: "--font-lcd-face", weight: "400", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "LightKey: solar unlock codes that arrive with the payment",
+  title: "LightKey: pay for light, the code comes with it",
   description:
     "Any shop agent can sell unlock codes for pay-as-you-go solar kits from one float. The code is the secret that completes the Fiber payment, so the agent's money leaves only when the code arrives.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#17163a",
+  themeColor: "#0b0b0a",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${lcd.variable}`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${instrument.variable} ${lcd.variable}`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

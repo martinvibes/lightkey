@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import AgentPhone from "./AgentPhone";
 import IssuerLog from "./IssuerLog";
 import Receipt from "./Receipt";
 import RouteStrip from "./RouteStrip";
 import SolarKit from "./SolarKit";
+import { Lines } from "./ui";
 import { isLit, loadKit, saveKit, skipDays, unboxKit, type Kit } from "@/lib/device";
 import type { AgentState, IssuerDashboard, NetworkStatus, Phase, PurchaseResult } from "@/lib/types";
 
@@ -35,7 +36,7 @@ export default function Demo() {
   const [outageBusy, setOutageBusy] = useState(false);
   const [, setTick] = useState(0);
 
-  const stageRef = useRef<HTMLDivElement>(null);
+  const benchRef = useRef<HTMLDivElement>(null);
   const kitRef = useRef<HTMLDivElement>(null);
   const typing = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -73,7 +74,7 @@ export default function Demo() {
     };
   }, [refresh]);
 
-  // Keep balances and the issuer's log current, and re-check the lamp once a second.
+  // Keep balances and the solar company's log current, and re-check the lamp once a second.
   useEffect(() => {
     const poll = setInterval(() => {
       if (document.visibilityState === "visible") void refresh();
@@ -85,20 +86,25 @@ export default function Demo() {
     };
   }, [refresh]);
 
+  // Tell the pill in the top bar how the network is doing.
+  useEffect(() => {
+    document.documentElement.dataset.net = offline ? "down" : !network ? "wait" : network.outage || !network.issuerLinked ? "cut" : "live";
+  }, [offline, network]);
+
   // Tell the stylesheet where the lamp is, so its light spreads from the right spot.
   useEffect(() => {
-    const stage = stageRef.current;
+    const bench = benchRef.current;
     const lamp = kitRef.current;
-    if (!stage || !lamp) return;
+    if (!bench || !lamp) return;
     const place = () => {
-      const s = stage.getBoundingClientRect();
+      const b = bench.getBoundingClientRect();
       const l = lamp.getBoundingClientRect();
-      stage.style.setProperty("--lamp-x", `${l.left + l.width / 2 - s.left}px`);
-      stage.style.setProperty("--lamp-y", `${l.top - s.top + 90}px`);
+      bench.style.setProperty("--lamp-x", `${l.left + l.width / 2 - b.left}px`);
+      bench.style.setProperty("--lamp-y", `${l.top - b.top + 150}px`);
     };
     place();
     const observer = new ResizeObserver(place);
-    observer.observe(stage);
+    observer.observe(bench);
     return () => observer.disconnect();
   }, []);
 
@@ -183,90 +189,88 @@ export default function Demo() {
 
   return (
     <>
-      <div ref={stageRef} className="stage" data-lit={lit}>
-        {offline && (
-          <p role="alert" className="mb-6 rounded-xl border border-stop/60 px-4 py-3 text-sm">
-            <span className="font-semibold text-stop">The demo&rsquo;s Fiber nodes are not answering.</span> {offline} The kit still works: it never needs
-            the server.
-          </p>
-        )}
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)_minmax(0,22rem)] lg:items-start lg:gap-8">
-          <section aria-labelledby="agent-heading">
-            <h2 id="agent-heading" className="text-xl font-bold">
-              The agent&rsquo;s phone
-            </h2>
-            <p className="mt-1 mb-4 text-sm text-mist">A kiosk owner with one float in one Fiber channel.</p>
-            <AgentPhone
-              state={agent}
-              serial={serial}
-              onSerialChange={setSerial}
-              days={days}
-              onDaysChange={setDays}
-              phase={phase}
-              result={result}
-              error={error}
-              onSell={sell}
-              onTypeOnKit={typeOnKit}
-              kitSerial={kit?.serial ?? null}
-            />
-          </section>
-
-          <section aria-labelledby="route-heading">
-            <h2 id="route-heading" className="text-xl font-bold">
-              The payment
-            </h2>
-            <p className="mt-1 mb-4 text-sm text-mist">
-              Three real Fiber nodes{network ? ` (v${network.version}) on CKB ${network.chain}` : ""}, two hops.
+      <section id="demo" className="act dark" data-tone="dark" aria-labelledby="demo-heading">
+        <div className="wrap">
+          <div className="act-head">
+            <Lines id="demo-heading">
+              {[
+                "Sell three days of light.",
+                <>
+                  Then key the code <em className="serif">into the kit.</em>
+                </>,
+              ]}
+            </Lines>
+            <p className="lede" data-reveal>
+              This is live, not a recording. Three Fiber nodes{network ? ` (v${network.version})` : ""} on CKB {network?.chain ?? "testnet"}, two hops, and a
+              real payment every time you press sell.
             </p>
-            <div className="panel p-5">
-              <RouteStrip network={network} phase={phase} result={result} onOutage={setOutage} outageBusy={outageBusy} />
-            </div>
-          </section>
+          </div>
 
-          <section aria-labelledby="kit-heading">
-            <h2 id="kit-heading" className="text-xl font-bold">
-              The customer&rsquo;s kit
-            </h2>
-            <p className="mt-1 mb-2 text-sm text-mist">
-              Simulated in your browser. It checks codes with its own key and never calls the server, so it works with your connection off.
+          {offline && (
+            <p role="alert" className="note refuse mb-6">
+              <b>The demo&rsquo;s Fiber nodes are not answering.</b> {offline} The kit still works: it never needs the server.
             </p>
-            <div ref={kitRef}>
-              <SolarKit
-                kit={kit}
-                onKitChange={updateKit}
-                entry={entry}
-                onEntryChange={setEntry}
-                submitSignal={submitSignal}
-                onSkipDay={() => kit && updateKit(skipDays(kit, 1))}
-                onNewKit={newKit}
-                busy={kitBusy}
+          )}
+
+          <div ref={benchRef} className="bench" data-lit={lit}>
+            <div className="seat" data-reveal>
+              <span className="kicker">
+                <b>1</b> The agent sells
+              </span>
+              <AgentPhone
+                state={agent}
+                serial={serial}
+                onSerialChange={setSerial}
+                days={days}
+                onDaysChange={setDays}
+                phase={phase}
+                result={result}
+                error={error}
+                onSell={sell}
+                onTypeOnKit={typeOnKit}
+                kitSerial={kit?.serial ?? null}
               />
             </div>
-          </section>
+
+            <div className="seat" data-reveal style={{ "--d": 1 } as CSSProperties}>
+              <span className="kicker">
+                <b>2</b> The payment crosses two hops
+              </span>
+              <RouteStrip network={network} phase={phase} result={result} onOutage={setOutage} outageBusy={outageBusy} />
+            </div>
+
+            <div className="seat" data-reveal style={{ "--d": 2 } as CSSProperties}>
+              <span className="kicker">
+                <b>3</b> The customer keys it in
+              </span>
+              <div ref={kitRef}>
+                <SolarKit
+                  kit={kit}
+                  onKitChange={updateKit}
+                  entry={entry}
+                  onEntryChange={setEntry}
+                  submitSignal={submitSignal}
+                  onSkipDay={() => kit && updateKit(skipDays(kit, 1))}
+                  onNewKit={newKit}
+                  busy={kitBusy}
+                />
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div className="mt-16 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
-        <section id="receipt" aria-labelledby="receipt-heading" className="panel scroll-mt-6 p-6">
-          <h2 id="receipt-heading" className="text-2xl font-bold">
-            Check it yourself
-          </h2>
-          <div className="mt-4">
-            <Receipt result={result} />
-          </div>
-        </section>
+      <section id="check" className="act light" data-tone="light" aria-labelledby="check-heading">
+        <div className="wrap">
+          <Receipt result={result} />
+        </div>
+      </section>
 
-        <section id="issuer" aria-labelledby="issuer-heading" className="panel scroll-mt-6 p-6">
-          <h2 id="issuer-heading" className="text-2xl font-bold">
-            The solar company&rsquo;s books
-          </h2>
-          <p className="mt-1 text-sm text-mist">What {issuer?.issuer.name ?? "the issuer"} sees. A code shows here only after it was paid for.</p>
-          <div className="mt-4">
-            <IssuerLog data={issuer} />
-          </div>
-        </section>
-      </div>
+      <section id="books" className="act dark" data-tone="dark" aria-labelledby="books-heading">
+        <div className="wrap">
+          <IssuerLog data={issuer} />
+        </div>
+      </section>
     </>
   );
 }

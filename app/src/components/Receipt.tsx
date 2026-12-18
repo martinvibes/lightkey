@@ -1,12 +1,24 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { recoverInvoiceSigner } from "@/lib/invoice";
 import { bytesToHex, decodePreimage, groupCode, hexToBytes, sha256 } from "@/lib/preimage";
 import type { PurchaseResult } from "@/lib/types";
+import { Lines } from "./ui";
 
-function Hex({ children }: { children: string }) {
-  return <code className="block rounded-lg bg-night px-3 py-2 font-mono text-[0.72rem] leading-relaxed break-all">{children}</code>;
+/** What the agent's app checks on every invoice, shown before there is a sale to tick them off. */
+const CHECKS = [
+  "Payable only to the issuer's known key",
+  "Signature recovers to the issuer's key",
+  "Price matches the published price list",
+  "Names this device and bundle",
+  "Secret is locked with sha256",
+  "Priced in the expected asset, on the expected network",
+  "Same payment hash as the quote",
+];
+
+function Covered({ label }: { label: string }) {
+  return <span className="cover wide" role="img" aria-label={label} />;
 }
 
 /**
@@ -34,84 +46,122 @@ export default function Receipt({ result }: { result: PurchaseResult | null }) {
     };
   }, [receipt]);
 
-  if (!result || !receipt || !proof) {
-    return (
-      <p className="text-mist">
-        Sell a bundle and its receipt appears here: the invoice the issuer signed, the secret the agent got back, and a check, run in your browser, that
-        one is the key to the other.
-      </p>
-    );
-  }
+  const verified = Boolean(proof?.signedByIssuer && proof.matches);
+  const checks: { label: string; ok: boolean | null }[] = result?.checks ?? CHECKS.map((label) => ({ label, ok: null }));
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h3 className="font-semibold">Before paying, the agent checked the invoice</h3>
-        <ul className="mt-2 space-y-1 text-sm">
-          {result.checks.map((check) => (
-            <li key={check.label} className="flex gap-2">
-              <span aria-hidden className={check.ok ? "text-ok" : "text-stop"}>
-                {check.ok ? "✓" : "✗"}
-              </span>
-              <span>{check.label}</span>
-            </li>
-          ))}
-        </ul>
+    <div className="split">
+      <div className="stack" style={{ gap: 28 }}>
+        <Lines id="check-heading">
+          {[
+            "Don\u2019t take our word.",
+            <>
+              Check it <em className="serif">in your browser.</em>
+            </>,
+          ]}
+        </Lines>
+        <p className="lede" data-reveal>
+          {receipt
+            ? "This is the receipt for the sale you just made. Your browser recovered the signer and hashed the secret itself; nothing here is taken from the server's word."
+            : "Sell a bundle above and its receipt lands here: the invoice the solar company signed, and the secret the agent's node got back. Your browser recomputes the rest."}
+        </p>
+
+        <div data-reveal>
+          <span className="label">Before paying, the agent&rsquo;s app checks the invoice</span>
+          <ul className="checks mt-3">
+            {checks.map((check) => (
+              <li key={check.label} data-ok={check.ok === null ? undefined : String(check.ok)}>
+                <span className="tick" aria-hidden="true">
+                  {check.ok === null ? "" : check.ok ? "✓" : "✗"}
+                </span>
+                <span>{check.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
-      <div>
-        <h3 className="font-semibold">After paying, the receipt proves itself</h3>
-        <dl className="mt-2 space-y-3 text-sm">
-          <div>
-            <dt className="text-mist">Who signed the invoice, recovered from its signature in your browser</dt>
-            <dd className="mt-1">
-              <Hex>{proof.signer ?? "no valid signature"}</Hex>
-              <p className={`mt-1.5 font-semibold ${proof.signedByIssuer ? "text-ok" : "text-stop"}`}>
-                {proof.signedByIssuer ? "✓ This is the issuer's node key. The issuer cannot deny writing this invoice." : "✗ Not the issuer's key."}
-              </p>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-mist">Payment hash, from that signed invoice</dt>
-            <dd className="mt-1">
-              <Hex>{receipt.paymentHash}</Hex>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-mist">
-              Secret, returned by {receipt.source === "node" ? "the agent's own Fiber node when the payment settled" : "the issuer on redelivery"}
-            </dt>
-            <dd className="mt-1">
-              <Hex>{receipt.preimage}</Hex>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-mist">sha256 of that secret, computed in your browser just now</dt>
-            <dd className="mt-1">
-              <Hex>{proof.hash}</Hex>
-              <p className={`mt-1.5 font-semibold ${proof.matches ? "text-ok" : "text-stop"}`}>
-                {proof.matches ? "✓ Identical to the payment hash. This secret is what the issuer was paid for." : "✗ Does not match the payment hash."}
-              </p>
-            </dd>
-          </div>
-        </dl>
-      </div>
+      <div className="console" data-reveal style={{ "--d": 1 } as CSSProperties}>
+        <div className="console-bar">
+          <span className="kicker">{result && receipt ? `Receipt, ${result.serial}` : "Receipt"}</span>
+          <span className={`stamp ${proof ? (verified ? "allow" : "refuse") : ""}`}>{proof ? (verified ? "Verified here" : "Does not verify") : "Waiting for a sale"}</span>
+        </div>
 
-      <div>
-        <h3 className="font-semibold">Where the code sits inside the secret</h3>
-        <p className="mt-2 font-mono text-[0.72rem] leading-loose break-all">
-          <span className="rounded bg-rise px-1.5 py-1">{proof.version}</span>{" "}
-          <span className="rounded bg-lamp px-1.5 py-1 font-semibold text-night">{proof.codeBytes}</span>{" "}
-          <span className="text-mist">{proof.random}</span>
-        </p>
-        <p className="mt-2 text-sm">
-          One version byte, then four bytes that read as <span className="font-lcd text-xl leading-none text-lamp">{groupCode(proof.code)}</span>, then 27
-          random bytes.
-        </p>
-        <p className="mt-2 text-sm text-mist">
-          The random bytes matter. A 9-digit code has only a billion possibilities, so without them anyone holding the invoice could hash every code and find
-          the right one without paying.
-        </p>
+        <div className="console-body">
+          <div className="line">
+            <span className="label">Signed by</span>
+            <div>
+              {proof && receipt ? <p className="hex">{proof.signer ?? "no valid signature"}</p> : <Covered label="Not yet known" />}
+              <p className={`verdict ${proof ? (proof.signedByIssuer ? "allow" : "refuse") : ""}`}>
+                {proof
+                  ? proof.signedByIssuer
+                    ? "✓ The solar company's node key, recovered from the invoice's signature. It cannot deny writing this invoice."
+                    : "✗ Not the solar company's key."
+                  : "The key that signed the invoice, recovered from its signature."}
+              </p>
+            </div>
+          </div>
+
+          <div className="line">
+            <span className="label">Payment hash</span>
+            <div>
+              {receipt ? <p className="hex">{receipt.paymentHash}</p> : <Covered label="Not yet known" />}
+              <p className="verdict">Written in the signed invoice. It is all a hop on the route sees before paying.</p>
+            </div>
+          </div>
+
+          <div className="line">
+            <span className="label">Secret</span>
+            <div>
+              {receipt ? <p className="hex surface">{receipt.preimage}</p> : <Covered label="Sealed until a payment settles" />}
+              <p className="verdict">
+                {receipt
+                  ? receipt.source === "node"
+                    ? "Handed back by the agent's own Fiber node when the payment settled."
+                    : "Redelivered by the solar company and checked against the hash."
+                  : "Sealed until a payment settles."}
+              </p>
+            </div>
+          </div>
+
+          <div className="line">
+            <span className="label">sha256 of it</span>
+            <div>
+              {proof ? <p className="hex">{proof.hash}</p> : <Covered label="Not yet computed" />}
+              <p className={`verdict ${proof ? (proof.matches ? "allow" : "refuse") : ""}`}>
+                {proof
+                  ? proof.matches
+                    ? "✓ Identical to the payment hash. This secret is what the solar company was paid for."
+                    : "✗ Does not match the payment hash."
+                  : "Computed in your browser once the secret arrives."}
+              </p>
+            </div>
+          </div>
+
+          <div className="line">
+            <span className="label">The code in it</span>
+            <div>
+              {proof ? (
+                <>
+                  <p className="hex">
+                    <span className="text-muted">{proof.version}</span> <span className="marked">{proof.codeBytes}</span>{" "}
+                    <span className="text-faint">{proof.random}</span>
+                  </p>
+                  <p className="verdict">
+                    One version byte, then four bytes that read as <span className="code sm">{groupCode(proof.code)}</span>, then 27 random bytes. A 9-digit
+                    code has only a billion possibilities, so without the random bytes anyone holding the invoice could hash every code and find the right
+                    one without paying.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <Covered label="Sealed until a payment settles" />
+                  <p className="verdict">Four bytes of the secret are the 9-digit code. The rest is random, so the hash gives nothing away.</p>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

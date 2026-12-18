@@ -1,5 +1,10 @@
-import Link from "next/link";
 import Demo from "@/components/Demo";
+import Hero from "@/components/Hero";
+import TopBar from "@/components/TopBar";
+import { Arrow, Lines } from "@/components/ui";
+import { Veil } from "@/components/Veil";
+
+const REPO = "https://github.com/martinvibes/lightkey";
 
 const STEPS = [
   {
@@ -8,7 +13,7 @@ const STEPS = [
   },
   {
     title: "A signed price, with the code locked inside",
-    body: "The agent's app asks the solar company for a price. The company answers with a signed Fiber invoice that names the kit and the bundle. The unlock code is hidden inside the invoice's payment secret.",
+    body: "The agent's app asks the solar company for a price. The answer is a signed Fiber invoice that names the kit and the bundle. The unlock code is hidden in the invoice's payment secret.",
   },
   {
     title: "Payment and code change hands together",
@@ -57,102 +62,129 @@ const SIMULATED = [
 
 export default function Home() {
   return (
-    <div className="mx-auto max-w-[78rem] px-5 pb-24 sm:px-8">
-      <header className="flex items-center justify-between py-6">
-        <Link href="/" className="text-xl font-extrabold tracking-tight">
-          LightKey
-        </Link>
-        <nav aria-label="On this page" className="flex gap-5 text-sm text-mist">
-          <a href="#how" className="hover:text-paper">
-            How it works
-          </a>
-          <a href="#limits" className="hover:text-paper">
-            Limits
-          </a>
-          <a href="#real" className="hover:text-paper">
-            What is real
-          </a>
-        </nav>
-      </header>
+    <div id="top">
+      <TopBar />
 
       <main>
-        <div className="max-w-3xl pt-8 pb-12 sm:pt-14 sm:pb-16">
-          <h1 className="text-[clamp(2.5rem,6.2vw,4.5rem)] leading-[1.02] font-extrabold tracking-[-0.025em] text-balance">
-            Sell a day of light from one float.
-          </h1>
-          <p className="mt-6 max-w-[38rem] text-lg text-mist sm:text-xl">
-            LightKey lets a shop agent sell unlock codes for pay-as-you-go solar kits with no account or credit line at the solar company. The code is the
-            secret that completes the payment on Fiber, so the agent&rsquo;s money leaves only if the code arrives.
-          </p>
-          <p className="mt-4 max-w-[38rem] text-lg">Try it: sell a bundle on the phone, then key the code into the kit.</p>
-        </div>
-
+        <Hero />
         <Demo />
 
-        <section id="how" aria-labelledby="how-heading" className="mt-24 scroll-mt-6">
-          <h2 id="how-heading" className="text-3xl font-extrabold tracking-tight">
-            How a sale works
-          </h2>
-          <ol className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
-            {STEPS.map((step, index) => (
-              <li key={step.title} className="flex gap-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lamp text-lg font-bold text-night">{index + 1}</span>
-                <div>
-                  <h3 className="text-lg font-bold">{step.title}</h3>
-                  <p className="mt-1 max-w-[34rem] text-mist">{step.body}</p>
+        <section id="how" className="act light" data-tone="light" aria-labelledby="how-heading">
+          <div className="wrap">
+            <div className="act-head">
+              <Lines id="how-heading">
+                {[
+                  "A sale takes four steps.",
+                  <>
+                    The kit <em className="serif">never goes online.</em>
+                  </>,
+                ]}
+              </Lines>
+              <p className="lede" data-reveal>
+                Kits already accept OpenPAYGO codes typed on a keypad. LightKey changes how the code is paid for, not the code, so nothing on the kit
+                changes: no internet, no new firmware.
+              </p>
+            </div>
+            <ol className="seq" data-reveal>
+              {STEPS.map((step) => (
+                <li key={step.title}>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section id="real" className="act dark" data-tone="dark" aria-labelledby="real-heading">
+          <div className="wrap">
+            <div className="act-head">
+              <Lines id="real-heading">
+                {[
+                  "What is real here,",
+                  <>
+                    and <em className="serif">what is not.</em>
+                  </>,
+                ]}
+              </Lines>
+            </div>
+            <div className="grid gap-5 md:grid-cols-2 lg:gap-6">
+              <div className="sheet" data-reveal>
+                <div className="sheet-head">
+                  <span className="kicker">Real</span>
+                  <span className="stamp allow">Live on testnet</span>
                 </div>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-10 max-w-[44rem] text-lg">
-            The kit needs no internet and no new firmware. It already accepts OpenPAYGO codes; LightKey changes how the code is paid for, not the code.
-          </p>
-        </section>
-
-        <section id="limits" aria-labelledby="limits-heading" className="mt-24 scroll-mt-6">
-          <h2 id="limits-heading" className="text-3xl font-extrabold tracking-tight">
-            What it does not do
-          </h2>
-          <dl className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
-            {LIMITS.map((limit) => (
-              <div key={limit.title}>
-                <dt className="text-lg font-bold">{limit.title}</dt>
-                <dd className="mt-1 max-w-[34rem] text-mist">{limit.body}</dd>
+                <ul className="plain-list sheet-pad" style={{ paddingTop: 8 }}>
+                  {REAL.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
               </div>
-            ))}
-          </dl>
+              <div className="sheet" data-reveal style={{ "--d": 1 } as React.CSSProperties}>
+                <div className="sheet-head">
+                  <span className="kicker">Simulated</span>
+                  <span className="stamp">Stand-ins</span>
+                </div>
+                <ul className="plain-list sheet-pad" style={{ paddingTop: 8 }}>
+                  {SIMULATED.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div id="limits" className="act-head" style={{ marginTop: "clamp(72px, 10vw, 140px)" }}>
+              <Lines>
+                {[
+                  "What it does not do.",
+                  <>
+                    Four limits, <em className="serif">stated plainly.</em>
+                  </>,
+                ]}
+              </Lines>
+            </div>
+            <dl className="limits" data-reveal>
+              {LIMITS.map((limit) => (
+                <div key={limit.title}>
+                  <dt>
+                    <h3>{limit.title}</h3>
+                  </dt>
+                  <dd>{limit.body}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </section>
 
-        <section id="real" aria-labelledby="real-heading" className="mt-24 scroll-mt-6">
-          <h2 id="real-heading" className="text-3xl font-extrabold tracking-tight">
-            What is real in this demo, and what is not
+        <section className="finale dark" data-tone="dark" aria-labelledby="finale-heading">
+          <Veil />
+          <h2 className="display" id="finale-heading">
+            <span>
+              <span>No code,</span>
+            </span>
+            <span>
+              <em className="serif">no charge.</em>
+            </span>
           </h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:gap-8">
-            <div className="panel p-6">
-              <h3 className="text-lg font-bold text-ok">Real</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5">
-                {REAL.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="panel p-6">
-              <h3 className="text-lg font-bold text-lamp">Simulated</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5">
-                {SIMULATED.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
+          <div className="row" style={{ justifyContent: "center" }}>
+            <a className="btn big" href="#demo">
+              Try the demo <Arrow />
+            </a>
+            <a className="btn big plain" href={REPO}>
+              Read the code
+            </a>
           </div>
         </section>
       </main>
 
-      <footer className="mt-24 border-t border-line pt-6 text-sm text-mist">
-        <p>
-          Built for the Nervos &ldquo;Show Me the Use Case&rdquo; Fiber Network hackathon, December 2026. Codes follow the open OpenPAYGO Token standard
-          maintained by EnAccess.
-        </p>
+      <footer className="foot dark">
+        <div className="wrap">
+          <p>
+            Built for the Nervos &ldquo;Show Me the Use Case&rdquo; Fiber Network hackathon, December 2026. Codes follow the open OpenPAYGO Token standard
+            maintained by EnAccess.
+          </p>
+          <a href={REPO}>github.com/martinvibes/lightkey</a>
+        </div>
       </footer>
     </div>
   );
