@@ -14,6 +14,7 @@ host="${1:?usage: sudo ./deploy/setup-server.sh <hostname pointing at this serve
 repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 user="${SUDO_USER:-root}"
 as_user() { sudo -u "$user" -H "$@"; }
+as_user test -w "$repo" || { echo "$user cannot write to $repo. Fix with: chown -R $user $repo" >&2; exit 1; }
 
 echo "== packages"
 export DEBIAN_FRONTEND=noninteractive
