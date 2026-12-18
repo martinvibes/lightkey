@@ -139,29 +139,11 @@ The invoice is the company's signed statement of the deal. The agent's service r
 
 ### What runs where
 
-```mermaid
-flowchart TB
-  subgraph B["In the browser"]
-    P["Agent's phone"]
-    K["Kit keypad<br/>checks the code offline"]
-    R["Receipt check<br/>signer recovery and sha256"]
-  end
-  subgraph S["One server"]
-    AS["Agent service<br/>seven checks, then pays"]
-    IS["Solar company service<br/>kits, code numbers, invoices"]
-  end
-  subgraph F["Fiber nodes on CKB testnet"]
-    AN[("Agent's node")]
-    HN[("Hub node")]
-    IN[("Solar company's node")]
-  end
-  P --> AS
-  AS -->|"HTTP: catalog, quote, receipt"| IS
-  AS -->|JSON-RPC| AN
-  IS -->|JSON-RPC| IN
-  AN ---|channel| HN
-  HN ---|channel| IN
-```
+| Where | What runs there |
+| --- | --- |
+| In the browser | The agent's phone, the kit's keypad, which checks the code offline, and the receipt check, which recovers the signer and hashes the secret |
+| On one server | The agent's service, which runs the seven checks and pays, and the solar company's service, which keeps the kits, the code numbers and the invoices. The two talk only over the company's HTTP API and through Fiber |
+| On CKB testnet | Three Fiber nodes: the agent's, the hub's and the solar company's, joined by two channels. Each service reaches only its own node, over JSON-RPC |
 
 ## How Fiber is used
 
