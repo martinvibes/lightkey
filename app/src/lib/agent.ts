@@ -7,6 +7,7 @@
  */
 import { asset, config } from "./config";
 import { FiberNode, FiberRpcError, fromHex, invoiceAttr, sameScript, type Invoice, type Payment } from "./fiber";
+import { invoiceSignedBy } from "./invoice";
 import { decodePreimage, preimageMatchesHash } from "./preimage";
 import { db, type PurchaseRow, type PurchaseStatus } from "./store";
 
@@ -102,7 +103,8 @@ function checkInvoice(invoice: Invoice, quote: Quote, expectedAmount: string, se
   const udtAttr = invoiceAttr(invoice, "udt_script");
   return [
     { label: "Payable only to the issuer's known key", ok: invoiceAttr(invoice, "payee_public_key") === pinned.__lightkeyIssuerPubkey },
-    { label: "Signed by the issuer", ok: Boolean(invoice.signature) },
+    // The node's parser also accepts unsigned invoices, so recover the signer from the invoice string itself.
+    { label: "Signature recovers to the issuer's key", ok: invoiceSignedBy(quote.invoice, pinned.__lightkeyIssuerPubkey ?? "") },
     { label: "Price matches the published price list", ok: fromHex(invoice.amount) === BigInt(expectedAmount) },
     { label: `Names this device and bundle (${serial}, ${days} days)`, ok: invoiceAttr(invoice, "description") === `lightkey:v1:${serial}:${days}d` },
     { label: "Secret is locked with sha256", ok: invoiceAttr(invoice, "hash_algorithm") === "sha256" },

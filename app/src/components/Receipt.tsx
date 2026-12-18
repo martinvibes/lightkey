@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { recoverInvoiceSigner } from "@/lib/invoice";
 import { bytesToHex, decodePreimage, groupCode, hexToBytes, sha256 } from "@/lib/preimage";
 import type { PurchaseResult } from "@/lib/types";
 
@@ -20,7 +21,10 @@ export default function Receipt({ result }: { result: PurchaseResult | null }) {
     const bytes = hexToBytes(receipt.preimage);
     const hash = bytesToHex(sha256(bytes));
     const hex = receipt.preimage.slice(2);
+    const { signer } = recoverInvoiceSigner(receipt.invoice);
     return {
+      signer,
+      signedByIssuer: signer !== null && signer === receipt.issuerPubkey,
       hash,
       matches: hash === receipt.paymentHash.toLowerCase(),
       code: decodePreimage(receipt.preimage).code,
@@ -59,7 +63,16 @@ export default function Receipt({ result }: { result: PurchaseResult | null }) {
         <h3 className="font-semibold">After paying, the receipt proves itself</h3>
         <dl className="mt-2 space-y-3 text-sm">
           <div>
-            <dt className="text-mist">Payment hash, from the invoice the issuer signed</dt>
+            <dt className="text-mist">Who signed the invoice, recovered from its signature in your browser</dt>
+            <dd className="mt-1">
+              <Hex>{proof.signer ?? "no valid signature"}</Hex>
+              <p className={`mt-1.5 font-semibold ${proof.signedByIssuer ? "text-ok" : "text-stop"}`}>
+                {proof.signedByIssuer ? "✓ This is the issuer's node key. The issuer cannot deny writing this invoice." : "✗ Not the issuer's key."}
+              </p>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-mist">Payment hash, from that signed invoice</dt>
             <dd className="mt-1">
               <Hex>{receipt.paymentHash}</Hex>
             </dd>
